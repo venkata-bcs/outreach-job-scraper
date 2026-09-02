@@ -1,0 +1,2805 @@
+{
+  "startUrl": "https://www.indiamart.com/",
+  "root": {
+    "id": "structure-9f445fd5aa441fcd",
+    "label": "Home",
+    "url": "https://www.indiamart.com/",
+    "scrapeable": true,
+    "depth": 0,
+    "parentId": null,
+    "evidence": [
+      {
+        "type": "PARENT_CHILD_LINK_RELATION",
+        "score": 1,
+        "detail": "Root page supplied to website structure discovery."
+      }
+    ],
+    "confidence": 1,
+    "children": [
+      {
+        "id": "structure-f2b38ef0c34fe765",
+        "label": "Exporters",
+        "url": "https://export.indiamart.com/?VElogo=1",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-9f445fd5aa441fcd",
+        "evidence": [
+          {
+            "type": "SEMANTIC_NAVIGATION",
+            "score": 0.45,
+            "detail": "Link discovered inside semantic navigation."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.1,
+            "detail": "Link belongs to a repeated navigation group."
+          }
+        ],
+        "confidence": 0.7,
+        "children": [
+          {
+            "id": "structure-687cb7f9cd7aed68",
+            "label": "View products in Industrial Plants & Machinery",
+            "url": "https://export.indiamart.com/industry/plant-machinery/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": [
+              {
+                "id": "structure-578d7d406cfef026",
+                "label": "Ice Cream Machines",
+                "url": "https://export.indiamart.com/search.php?ss=Ice%20Cream%20Machines",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-687cb7f9cd7aed68",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "HEADING_LINK_GROUP",
+                    "score": 0.3,
+                    "detail": "Link is structurally associated with a heading."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.8500000000000001,
+                "children": []
+              },
+              {
+                "id": "structure-6a947a3e3700ca47",
+                "label": "Soft Ice Cream Machine",
+                "url": "https://export.indiamart.com/search.php?ss=Soft%20Ice%20Cream%20Machine",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-687cb7f9cd7aed68",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-c985f1c305fc8b35",
+                "label": "Ice Cream Cone Making Machine",
+                "url": "https://export.indiamart.com/search.php?ss=Ice%20Cream%20Cone%20Making%20Machine",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-687cb7f9cd7aed68",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-031a4376740797ce",
+                "label": "Ice Gola Machine",
+                "url": "https://export.indiamart.com/search.php?ss=Ice%20Gola%20Machine",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-687cb7f9cd7aed68",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-21bbb9c3a9650d39",
+                "label": "Kulfi Machine",
+                "url": "https://export.indiamart.com/search.php?ss=Kulfi%20Machine",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-687cb7f9cd7aed68",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-a95ff2650375a8bb",
+                "label": "Ice Cream Plant",
+                "url": "https://export.indiamart.com/search.php?ss=Ice%20Cream%20Plant",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-687cb7f9cd7aed68",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-3207a60980cb2e5c",
+                "label": "Milking Machine",
+                "url": "https://export.indiamart.com/search.php?ss=Milking%20Machine",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-687cb7f9cd7aed68",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "HEADING_LINK_GROUP",
+                    "score": 0.3,
+                    "detail": "Link is structurally associated with a heading."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.8500000000000001,
+                "children": []
+              },
+              {
+                "id": "structure-fffcc45c1cd8f421",
+                "label": "Milking Parlour",
+                "url": "https://export.indiamart.com/search.php?ss=Milking%20Parlour",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-687cb7f9cd7aed68",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "structure-dee47b1a60c4791f",
+            "label": "Sugarcane Juice Machine",
+            "url": "https://export.indiamart.com/search.php?ss=Sugarcane%20Juice%20Machine",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in a structured content list."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.75,
+            "children": [
+              {
+                "id": "structure-971e5aabe8409c94",
+                "label": "Get Quote",
+                "url": "https://export.indiamart.com/get-quote/?ss=Sugarcane%20Juice%20Machine&src=gq_search",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-dee47b1a60c4791f",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-9180aced854ea213",
+                "label": "Sugarcane Juice Machine With Cart",
+                "url": "https://export.indiamart.com/products/?id=2852935774655&pos=1&kwd=sugarcane%20juice%20machine&tags=A||||8228.275|Price|product||-|-qr_nm:gd|cs:12955|res:RC3|com-cf:nl|ptrs:na|ktp:N0|mc:149861|cat:156|mtp:S|qry_typ:P|lang:en|wc:3|rtn:0-0-0-0-1-9-0|qrd:260825|mrd:260811|prdt:260825&src_ref=c3JjX3JlZj0yNDY4MzE4",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-dee47b1a60c4791f",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-b7c189848682ad03",
+                "label": "Kanan Plast",
+                "url": "https://export.indiamart.com/company/kananplast/?&pos=1&kwd=sugarcane%20juice%20machine&tags=A||||8228.275|Price|product||-|-qr_nm:gd|cs:12955|res:RC3|com-cf:nl|ptrs:na|ktp:N0|mc:149861|cat:156|mtp:S|qry_typ:P|lang:en|wc:3|rtn:0-0-0-0-1-9-0|qrd:260825|mrd:260811|prdt:260825&src_ref=c3JjX3JlZj0yNDY4MzE4",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-dee47b1a60c4791f",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-7962d45f36f914ac",
+                "label": "Sugarcane Juice Machine & Sugar Mill Machinery",
+                "url": "https://export.indiamart.com/products/?id=2858760669691&pla=srch_rel&pos=1.1&kwd=sugarcane%20juice%20machine&tags=||||8228.275|Price|product||-|-qr_nm:gd|cs:12955|res:RC3|com-cf:nl|ptrs:na|ktp:N0|mc:149861|cat:156|mtp:S|qry_typ:P|lang:en|wc:3|rtn:0-0-0-0-1-9-0|qrd:260825|mrd:260811|prdt:260825",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-dee47b1a60c4791f",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "HEADING_LINK_GROUP",
+                    "score": 0.3,
+                    "detail": "Link is structurally associated with a heading."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.8500000000000001,
+                "children": []
+              },
+              {
+                "id": "structure-5b4c3ca6c338df00",
+                "label": "Turbo Cane Sugarcane Juice Machine RSJ02",
+                "url": "https://export.indiamart.com/products/?id=2859164957512&pla=srch_rel&pos=1.2&kwd=sugarcane%20juice%20machine&tags=A||||8228.275|Price|product||-|-qr_nm:gd|cs:12955|res:RC3|com-cf:nl|ptrs:na|ktp:N0|mc:149861|cat:156|mtp:S|qry_typ:P|lang:en|wc:3|rtn:0-0-0-0-1-9-0|qrd:260825|mrd:260811|prdt:260825",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-dee47b1a60c4791f",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "HEADING_LINK_GROUP",
+                    "score": 0.3,
+                    "detail": "Link is structurally associated with a heading."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.8500000000000001,
+                "children": []
+              },
+              {
+                "id": "structure-a438bfa40937d701",
+                "label": "Sugarcane Juice Machine",
+                "url": "https://export.indiamart.com/products/?id=20824755648&pla=srch_rel&pos=1.3&kwd=sugarcane%20juice%20machine&tags=A||||8228.275|Price|product||-|-qr_nm:gd|cs:12955|res:RC3|com-cf:nl|ptrs:na|ktp:N0|mc:149861|cat:156|mtp:S|qry_typ:P|lang:en|wc:3|rtn:0-0-0-0-1-9-0|qrd:260825|mrd:260811|prdt:260825",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-dee47b1a60c4791f",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "HEADING_LINK_GROUP",
+                    "score": 0.3,
+                    "detail": "Link is structurally associated with a heading."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.8500000000000001,
+                "children": []
+              },
+              {
+                "id": "structure-939654e56e04349e",
+                "label": "OM KAILASH Sugarcane Juice Machine With Diesel Engine",
+                "url": "https://export.indiamart.com/products/?id=20062109673&pos=2&kwd=sugarcane%20juice%20machine&tags=A||||7976.4414|Price|product||-|-qr_nm:gd|cs:12955|res:RC3|com-cf:nl|ptrs:na|ktp:N0|mc:149861|cat:156|mtp:S|qry_typ:P|lang:en|wc:3|rtn:0-0-0-0-1-9-0|qrd:260825|mrd:260811|prdt:260825&src_ref=c3JjX3JlZj00NTQ1Mzkx",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-dee47b1a60c4791f",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              },
+              {
+                "id": "structure-fc2cefb44408a676",
+                "label": "Patel Manufacturing Company",
+                "url": "https://export.indiamart.com/company/4545391/?&pos=2&kwd=sugarcane%20juice%20machine&tags=A||||7976.4414|Price|product||-|-qr_nm:gd|cs:12955|res:RC3|com-cf:nl|ptrs:na|ktp:N0|mc:149861|cat:156|mtp:S|qry_typ:P|lang:en|wc:3|rtn:0-0-0-0-1-9-0|qrd:260825|mrd:260811|prdt:260825&src_ref=c3JjX3JlZj00NTQ1Mzkx",
+                "scrapeable": true,
+                "depth": 3,
+                "parentId": "structure-dee47b1a60c4791f",
+                "evidence": [
+                  {
+                    "type": "PARENT_CHILD_LINK_RELATION",
+                    "score": 0.1,
+                    "detail": "Link discovered inside the principal page content."
+                  },
+                  {
+                    "type": "URL_RELATION",
+                    "score": 0.15,
+                    "detail": "Navigable same-site HTTP(S) URL."
+                  },
+                  {
+                    "type": "REPEATED_NAVIGATION_GROUP",
+                    "score": 0.3,
+                    "detail": "Link belongs to a repeated sibling link structure."
+                  }
+                ],
+                "confidence": 0.55,
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "structure-c8105bdd02cbaddc",
+            "label": "Oil Expellers",
+            "url": "https://export.indiamart.com/search.php?ss=Oil%20Expellers",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in a structured content list."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.75,
+            "children": []
+          },
+          {
+            "id": "structure-3d577350c869a273",
+            "label": "Water Well Drilling Rigs",
+            "url": "https://export.indiamart.com/search.php?ss=Water%20Well%20Drilling%20Rigs",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in a structured content list."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.75,
+            "children": []
+          },
+          {
+            "id": "structure-80fb2fef7109a356",
+            "label": "Paper Cup Making Machine",
+            "url": "https://export.indiamart.com/search.php?ss=Paper%20Cup%20Making%20Machine",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in a structured content list."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.75,
+            "children": []
+          },
+          {
+            "id": "structure-ed42a20a846e7712",
+            "label": "Cold Press Oil Machine",
+            "url": "https://export.indiamart.com/search.php?ss=Cold%20Press%20Oil%20Machine",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in a structured content list."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.75,
+            "children": []
+          },
+          {
+            "id": "structure-8bf399b6294ff634",
+            "label": "View products in Gems, Jewelry & Astrology",
+            "url": "https://export.indiamart.com/industry/gems-jewellery/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-fb276586ec9107d7",
+            "label": "Diamond Pendants",
+            "url": "https://export.indiamart.com/search.php?ss=Diamond%20Pendants",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in a structured content list."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.75,
+            "children": []
+          },
+          {
+            "id": "structure-555d88009f7cd0f4",
+            "label": "Lab Grown Diamond",
+            "url": "https://export.indiamart.com/search.php?ss=Lab%20Grown%20Diamond",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in a structured content list."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.75,
+            "children": []
+          },
+          {
+            "id": "structure-4c790c3183e16719",
+            "label": "Ruby Gemstone",
+            "url": "https://export.indiamart.com/search.php?ss=Ruby%20Gemstone",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in a structured content list."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.75,
+            "children": []
+          },
+          {
+            "id": "structure-f9f9d2eda408aafb",
+            "label": "View products in Apparel & Garments",
+            "url": "https://export.indiamart.com/industry/apparel-garments/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-a9966323b9f0d867",
+            "label": "View products in Building & Construction",
+            "url": "https://export.indiamart.com/industry/builders-hardware/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-be520d771683f20b",
+            "label": "View products in Cosmetics & Personal Care",
+            "url": "https://export.indiamart.com/industry/cosmetics-toiletries/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-0fba4d62c53f44c9",
+            "label": "View products in Lab Instruments & Supplies",
+            "url": "https://export.indiamart.com/industry/scientific-instruments/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-fb45f3782a59b52d",
+            "label": "View products in Drugs & Pharmaceuticals",
+            "url": "https://export.indiamart.com/industry/drugs-medicines/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-45a473f510f06808",
+            "label": "View products in Mechanical Parts & Spares",
+            "url": "https://export.indiamart.com/industry/mechanical-components/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-1bad581dfc29d9aa",
+            "label": "View products in Packaging Machines & Goods",
+            "url": "https://export.indiamart.com/industry/packaging-material/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-ff8c59c56138c81c",
+            "label": "View products in Chemicals, Dyes & Solvents",
+            "url": "https://export.indiamart.com/industry/chemicals-fertilizers/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-d1258374f6dfe372",
+            "label": "View products in Electrical Equipment",
+            "url": "https://export.indiamart.com/industry/electrical-equipment-supplies/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-65da80a4fbfd996c",
+            "label": "View products in Metals, Alloys & Minerals",
+            "url": "https://export.indiamart.com/industry/ores-metals/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-084be639ec573dc7",
+            "label": "View products in Agriculture & Farming",
+            "url": "https://export.indiamart.com/industry/agro-poultry-dairy/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-5fcb0e4d9c584e27",
+            "label": "View products in Handicrafts & Decoratives",
+            "url": "https://export.indiamart.com/industry/handicrafts-gifts/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-173361952e496bbe",
+            "label": "View products in Security, Safety System & Service",
+            "url": "https://export.indiamart.com/industry/security-device/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-e45c855b637bf537",
+            "label": "View products in Home Textile & Furnishing",
+            "url": "https://export.indiamart.com/industry/home-furnishings/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-91321115bb62ac86",
+            "label": "View products in Bags, Belts & Wallets",
+            "url": "https://export.indiamart.com/industry/bags-belts-wallets/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-05ed4be003925d8d",
+            "label": "View products in Paper & Paper Products",
+            "url": "https://export.indiamart.com/industry/paper/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-a0466a531d473f00",
+            "label": "View products in Marble, Granite & Stones",
+            "url": "https://export.indiamart.com/industry/stones-marble/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-4618848dea494f1c",
+            "label": "View products in Food & Beverages",
+            "url": "https://export.indiamart.com/industry/agro-farm/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-ada9d97e668ed415",
+            "label": "View products in Kitchen Utensils & Appliances",
+            "url": "https://export.indiamart.com/industry/kitchen-utensils-cookware/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-ce4769f787caf838",
+            "label": "View products in Textiles, Yarn & Fabrics",
+            "url": "https://export.indiamart.com/industry/textiles-yarn/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-43dad204e52c488d",
+            "label": "View products in Industrial Supplies",
+            "url": "https://export.indiamart.com/industry/industrial-supplies/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-c33e4725e6a005e8",
+            "label": "View products in Medical & Healthcare",
+            "url": "https://export.indiamart.com/industry/medical-pharma/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-c10a5eff7ebe7f62",
+            "label": "View products in Electronics Supplies",
+            "url": "https://export.indiamart.com/industry/electronics-components-supplies/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-6ad477cc2056b329",
+            "label": "View products in Business & Audit Services",
+            "url": "https://export.indiamart.com/industry/business-facilitation/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-e424695190025c58",
+            "label": "View products in Hospital, Clinic and Consultation",
+            "url": "https://export.indiamart.com/industry/hospital-consultation/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-311c51c5ba8717ae",
+            "label": "View products in Stationery & Office Supplies",
+            "url": "https://export.indiamart.com/industry/printing-publishing/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-a65329eefea4474d",
+            "label": "View products in Herbal & Ayurvedic Product",
+            "url": "https://export.indiamart.com/industry/ayurvedic-herbal/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-4c95054a942e8953",
+            "label": "View products in IT & Telecom Services",
+            "url": "https://export.indiamart.com/industry/it-services/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-2f3ef682dd401206",
+            "label": "View products in Hand, Power & Machine Tools",
+            "url": "https://export.indiamart.com/industry/hand-tools/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-346cc2b63111a069",
+            "label": "View products in Electronics & Electrical",
+            "url": "https://export.indiamart.com/industry/electronic-goods/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-e1a216c22906cca4",
+            "label": "View products in Housewares & Supplies",
+            "url": "https://export.indiamart.com/industry/home-supplies/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-510327a836132d62",
+            "label": "View products in Fashion Accessories & Gear",
+            "url": "https://export.indiamart.com/industry/fashion-accessories/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-2dfb0fadc35065a2",
+            "label": "View products in Computer & IT Solutions",
+            "url": "https://export.indiamart.com/industry/computer-hardware/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-48b1acf285dab903",
+            "label": "View products in Furniture & Supplies",
+            "url": "https://export.indiamart.com/industry/furniture/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-97a6b42f1c3f8606",
+            "label": "View products in Automobile, Parts & Spares",
+            "url": "https://export.indiamart.com/industry/automobiles-spares/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-e274e4d7fb92fa82",
+            "label": "View products in Sports Goods, Toys & Games",
+            "url": "https://export.indiamart.com/industry/sports-goods/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-7534474f2cb697a6",
+            "label": "View products in Transportation & Logistics",
+            "url": "https://export.indiamart.com/industry/packers-movers/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-0af0baa965a8bd00",
+            "label": "IndiaMART Verified Exporter",
+            "url": "https://export.indiamart.com/trustworthiness/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-f2b38ef0c34fe765",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "structure-2becc6293cb35794",
+        "label": "Sell",
+        "url": "https://seller.indiamart.com/",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-9f445fd5aa441fcd",
+        "evidence": [
+          {
+            "type": "SEMANTIC_NAVIGATION",
+            "score": 0.45,
+            "detail": "Link discovered inside semantic navigation."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.1,
+            "detail": "Link belongs to a repeated navigation group."
+          }
+        ],
+        "confidence": 0.7,
+        "children": []
+      },
+      {
+        "id": "structure-224a87995ee8e38c",
+        "label": "Help",
+        "url": "https://help.indiamart.com/",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-9f445fd5aa441fcd",
+        "evidence": [
+          {
+            "type": "SEMANTIC_NAVIGATION",
+            "score": 0.45,
+            "detail": "Link discovered inside semantic navigation."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.1,
+            "detail": "Link belongs to a repeated navigation group."
+          }
+        ],
+        "confidence": 0.7,
+        "children": [
+          {
+            "id": "structure-b9a8394b1bf4e58a",
+            "label": "How to Register for Paid Services on IndiaMART?",
+            "url": "https://help.indiamart.com/knowledge-base/paid-services-of-indiamart/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-ed394a30f742809c",
+            "label": "Does IndiaMART Provide Shipping Services?",
+            "url": "https://help.indiamart.com/knowledge-base/indiamart-provide-shipping/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-3fab0561fbe1e0dc",
+            "label": "How to Sell Items on IndiaMART?",
+            "url": "https://help.indiamart.com/knowledge-base/how-to-sell-on-indiamart/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-86fcfb409b7652e3",
+            "label": "Buying on IndiaMART",
+            "url": "https://help.indiamart.com/article-categories/buying-on-indiamart/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "HEADING_LINK_GROUP",
+                "score": 0.3,
+                "detail": "Link is structurally associated with a heading."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.8500000000000001,
+            "children": []
+          },
+          {
+            "id": "structure-c13d384849ea9cdf",
+            "label": "Selling on IndiaMART",
+            "url": "https://help.indiamart.com/article-categories/selling-on-indiamart/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "HEADING_LINK_GROUP",
+                "score": 0.3,
+                "detail": "Link is structurally associated with a heading."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.8500000000000001,
+            "children": []
+          },
+          {
+            "id": "structure-4b7e4e493381369f",
+            "label": "Paid Services",
+            "url": "https://help.indiamart.com/article-categories/paid-services/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "HEADING_LINK_GROUP",
+                "score": 0.3,
+                "detail": "Link is structurally associated with a heading."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.8500000000000001,
+            "children": []
+          },
+          {
+            "id": "structure-31284d531e6a1cad",
+            "label": "Payment Related",
+            "url": "https://help.indiamart.com/article-categories/payment-related/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "HEADING_LINK_GROUP",
+                "score": 0.3,
+                "detail": "Link is structurally associated with a heading."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.8500000000000001,
+            "children": []
+          },
+          {
+            "id": "structure-794c1eaddaf3ac7e",
+            "label": "Communication and Support",
+            "url": "https://help.indiamart.com/article-categories/communication-and-support/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "HEADING_LINK_GROUP",
+                "score": 0.3,
+                "detail": "Link is structurally associated with a heading."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.8500000000000001,
+            "children": []
+          },
+          {
+            "id": "structure-e6b0206d9ca7c810",
+            "label": "Policies and Guidelines",
+            "url": "https://help.indiamart.com/article-categories/policies-and-guidelines/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "HEADING_LINK_GROUP",
+                "score": 0.3,
+                "detail": "Link is structurally associated with a heading."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.8500000000000001,
+            "children": []
+          },
+          {
+            "id": "structure-890468a4b55c6e37",
+            "label": "Account and Privacy",
+            "url": "https://help.indiamart.com/article-categories/account-and-privacy/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "HEADING_LINK_GROUP",
+                "score": 0.3,
+                "detail": "Link is structurally associated with a heading."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.8500000000000001,
+            "children": []
+          },
+          {
+            "id": "structure-b39b876b3d2224a6",
+            "label": "Complaints",
+            "url": "https://help.indiamart.com/complaint-registration/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "HEADING_LINK_GROUP",
+                "score": 0.3,
+                "detail": "Link is structurally associated with a heading."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.8500000000000001,
+            "children": []
+          },
+          {
+            "id": "structure-d9cb7869339554c4",
+            "label": "https://m.indiamart.com",
+            "url": "https://m.indiamart.com/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-4e2637ad6a54f065",
+            "label": "Feedback",
+            "url": "https://help.indiamart.com/user-feedback/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-256ee795c4fda09c",
+            "label": "Customer Care",
+            "url": "https://corporate.indiamart.com/customer-care-services/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-f45a5a17490f8589",
+            "label": "Contact Us",
+            "url": "https://corporate.indiamart.com/branch-offices/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-1928690dd145b67e",
+            "label": "Latest BuyLead",
+            "url": "https://seller.indiamart.com/bltxn/?pref=recent",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-edbe8a0d2766898e",
+            "label": "Learning Centre",
+            "url": "https://corporate.indiamart.com/quick-learn/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-a7e53459991c82b6",
+            "label": "Ship With IndiaMART",
+            "url": "https://shipwith.indiamart.com/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-95c5baeb199eb2f9",
+            "label": "Security Tips for Sellers",
+            "url": "https://help.indiamart.com/knowledge-base/security-measures-of-indiamart/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-de025f38c95ab690",
+            "label": "Buyers Tool Kit",
+            "url": "https://buyer.indiamart.com/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-4ce0436cab646ee3",
+            "label": "Post Your Requirement",
+            "url": "https://buyer.indiamart.com/buyertools/postbl",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-d83380dbc93dc555",
+            "label": "Products You Buy",
+            "url": "https://buyer.indiamart.com/buyertools/myproductbuy",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-d73912f32561259b",
+            "label": "Search Products & Suppliers",
+            "url": "https://www.indiamart.com/search.html",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-dd5ef5979a7dc303",
+            "label": "About Us",
+            "url": "https://corporate.indiamart.com/about-us/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-aa36af5545a69397",
+            "label": "Join Sales",
+            "url": "https://corporate.indiamart.com/partner-with-us/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-c28559876f8487e7",
+            "label": "Success Stories",
+            "url": "https://corporate.indiamart.com/category/success-stories/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-c01eb4b381293b03",
+            "label": "Press Section",
+            "url": "https://corporate.indiamart.com/category/indiamart-in-news/press-releases/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-1f57c455b2dcf448",
+            "label": "Advertise with Us",
+            "url": "https://corporate.indiamart.com/advertise-with-indiamart/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-f3627518b38ea242",
+            "label": "Jobs & Careers",
+            "url": "https://corporate.indiamart.com/careers-at-im/",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-0751267230d000d4",
+            "label": "Terms of Use",
+            "url": "https://www.indiamart.com/terms-of-use.html",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-69945e0f4f10bb07",
+            "label": "Privacy Policy",
+            "url": "https://www.indiamart.com/privacy-policy.html",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-82d253c133693ab7",
+            "label": "Link to Us",
+            "url": "https://www.indiamart.com/link-to-us.html",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-224a87995ee8e38c",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "nodeCount": 100,
+  "scrapeableCount": 100
+}

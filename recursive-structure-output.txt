@@ -1,0 +1,687 @@
+{
+  "startUrl": "https://webdriveruniversity.com/index.html",
+  "root": {
+    "id": "structure-6960374132ac49fe",
+    "label": "Home",
+    "url": "https://webdriveruniversity.com/index.html",
+    "scrapeable": true,
+    "depth": 0,
+    "parentId": null,
+    "evidence": [
+      {
+        "type": "PARENT_CHILD_LINK_RELATION",
+        "score": 1,
+        "detail": "Root page supplied to website structure discovery."
+      }
+    ],
+    "confidence": 1,
+    "children": [
+      {
+        "id": "structure-80325e77535678be",
+        "label": "CONTACT US",
+        "url": "https://webdriveruniversity.com/Contact-Us/contactus.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-50735bd8cd1f1f15",
+        "label": "LOGIN PORTAL",
+        "url": "https://webdriveruniversity.com/Login-Portal/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-b9396dcededa0a2c",
+        "label": "BUTTON CLICKS",
+        "url": "https://webdriveruniversity.com/Click-Buttons/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-5e48f47fe4ad1062",
+        "label": "TO DO LIST",
+        "url": "https://webdriveruniversity.com/To-Do-List/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-5f4e0b7d64578032",
+        "label": "PAGE OBJECT MODEL",
+        "url": "https://webdriveruniversity.com/Page-Object-Model/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": [
+          {
+            "id": "structure-1ccd0a6d2f26dee0",
+            "label": "Our Products",
+            "url": "https://webdriveruniversity.com/Page-Object-Model/products.html",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-5f4e0b7d64578032",
+            "evidence": [
+              {
+                "type": "SEMANTIC_NAVIGATION",
+                "score": 0.45,
+                "detail": "Link discovered inside semantic navigation."
+              },
+              {
+                "type": "LIST_NESTING",
+                "score": 0.2,
+                "detail": "Link participates in nested list navigation."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.1,
+                "detail": "Link belongs to a repeated navigation group."
+              }
+            ],
+            "confidence": 0.9,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "structure-bc278256ad08fca5",
+        "label": "ACCORDION & TEXT EFFECTS",
+        "url": "https://webdriveruniversity.com/Accordion/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-901d5ac27f731be7",
+        "label": "DROPDOWNS, CHECKBOXES & RADIOS",
+        "url": "https://webdriveruniversity.com/Dropdown-Checkboxes-RadioButtons/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-cf18186656e66427",
+        "label": "AJAX LOADER",
+        "url": "https://webdriveruniversity.com/Ajax-Loader/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-3911ed0a76891f35",
+        "label": "ACTIONS",
+        "url": "https://webdriveruniversity.com/Actions/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-c171b366e46ee0c6",
+        "label": "SCROLLING AROUND",
+        "url": "https://webdriveruniversity.com/Scrolling/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-8b908ad762b7e8d5",
+        "label": "POPUPS & ALERTS",
+        "url": "https://webdriveruniversity.com/Popup-Alerts/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-98fe8b92c8cc520f",
+        "label": "IFRAME",
+        "url": "https://webdriveruniversity.com/IFrame/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-0200cde100ae08c8",
+        "label": "HIDDEN ELEMENTS",
+        "url": "https://webdriveruniversity.com/Hidden-Elements/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-a461fe95f351dd4e",
+        "label": "DATA TABLE",
+        "url": "https://webdriveruniversity.com/Data-Table/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-58dd34f3caa76651",
+        "label": "AUTOCOMPLETE TEXTFIELD",
+        "url": "https://webdriveruniversity.com/Autocomplete-TextField/autocomplete-textfield.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-ee733db19f68e219",
+        "label": "FILE UPLOAD",
+        "url": "https://webdriveruniversity.com/File-Upload/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-661cac82d9b14605",
+        "label": "DATEPICKER",
+        "url": "https://webdriveruniversity.com/Datepicker/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": []
+      },
+      {
+        "id": "structure-6c0e7856acc2afbc",
+        "label": "AI TESTING PLAYGROUNDNEW",
+        "url": "https://webdriveruniversity.com/AI-Playground/index.html",
+        "scrapeable": true,
+        "depth": 1,
+        "parentId": "structure-6960374132ac49fe",
+        "evidence": [
+          {
+            "type": "PARENT_CHILD_LINK_RELATION",
+            "score": 0.1,
+            "detail": "Link discovered inside the principal page content."
+          },
+          {
+            "type": "URL_RELATION",
+            "score": 0.15,
+            "detail": "Navigable same-site HTTP(S) URL."
+          },
+          {
+            "type": "HEADING_LINK_GROUP",
+            "score": 0.3,
+            "detail": "Link is structurally associated with a heading."
+          },
+          {
+            "type": "REPEATED_NAVIGATION_GROUP",
+            "score": 0.3,
+            "detail": "Link belongs to a repeated sibling link structure."
+          }
+        ],
+        "confidence": 0.8500000000000001,
+        "children": [
+          {
+            "id": "structure-45b7329b52cf6bec",
+            "label": "Open Booking Portal →",
+            "url": "https://webdriveruniversity.com/Restaurant-Booking/index.html",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-6c0e7856acc2afbc",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          },
+          {
+            "id": "structure-5451baa625fd116e",
+            "label": "Open Accessibility Suite →",
+            "url": "https://webdriveruniversity.com/Accessibility-Suite/index.html",
+            "scrapeable": true,
+            "depth": 2,
+            "parentId": "structure-6c0e7856acc2afbc",
+            "evidence": [
+              {
+                "type": "PARENT_CHILD_LINK_RELATION",
+                "score": 0.1,
+                "detail": "Link discovered inside the principal page content."
+              },
+              {
+                "type": "URL_RELATION",
+                "score": 0.15,
+                "detail": "Navigable same-site HTTP(S) URL."
+              },
+              {
+                "type": "REPEATED_NAVIGATION_GROUP",
+                "score": 0.3,
+                "detail": "Link belongs to a repeated sibling link structure."
+              }
+            ],
+            "confidence": 0.55,
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "nodeCount": 22,
+  "scrapeableCount": 22
+}
