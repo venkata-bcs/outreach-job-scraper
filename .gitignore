@@ -2,6 +2,8 @@ node_modules/
 dist/
 
 storage/
-.env.local
 .env
-.env.*coverage/
+.env.local
+.env.*
+!.env.example
+coverage/
