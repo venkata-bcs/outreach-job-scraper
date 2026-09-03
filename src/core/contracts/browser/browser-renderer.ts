@@ -59,6 +59,15 @@ export type NetworkCaptureOptions = {
 };
 
 
+export type BrowserScreenshotOptions = {
+    viewportWidth: number;
+    viewportHeight: number;
+    fullPage?: boolean;
+    animations?: 'disabled' | 'allow';
+    caret?: 'hide' | 'initial';
+};
+
+
 export type RenderOptions = {
     timeoutMs?: number;
 
@@ -68,6 +77,15 @@ export type RenderOptions = {
     settleTimeMs?: number;
 
     headless?: boolean;
+
+    recoverSoftInterstitial?: boolean;
+
+    maxSoftContinuationActions?: number;
+
+    requireNormalContent?: boolean;
+
+    /** Capture this same recovered page after final classification. */
+    screenshot?: BrowserScreenshotOptions;
 
     /**
      * Phase 13 browser-network evidence

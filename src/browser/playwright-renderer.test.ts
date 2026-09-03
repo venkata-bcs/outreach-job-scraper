@@ -233,6 +233,62 @@ describe(
 
 
                             if (
+                                url === '/soft-interstitial'
+                            ) {
+
+                                response.writeHead(200, {
+                                    'content-type': 'text/html; charset=utf-8',
+                                });
+
+                                response.end(`
+                                    <html><body><main>
+                                        <h1>Intermediate</h1>
+                                        <p>One step remains.</p>
+                                        <button type="button" onclick="document.body.innerHTML='<main><article><h1>Recovered content</h1><p>${'Meaningful record content. '.repeat(35)}</p></article></main>'">Proceed</button>
+                                    </main></body></html>
+                                `);
+                                return;
+                            }
+
+
+                            if (
+                                url === '/unchanged-interstitial'
+                            ) {
+
+                                response.writeHead(200, {
+                                    'content-type': 'text/html; charset=utf-8',
+                                });
+
+                                response.end(`
+                                    <html><body><main>
+                                        <h1>Intermediate</h1>
+                                        <p>One step remains.</p>
+                                        <button type="button">Proceed</button>
+                                    </main></body></html>
+                                `);
+                                return;
+                            }
+
+
+                            if (
+                                url === '/captcha-interstitial'
+                            ) {
+
+                                response.writeHead(200, {
+                                    'content-type': 'text/html; charset=utf-8',
+                                });
+
+                                response.end(`
+                                    <html><body><main>
+                                        <div class="g-recaptcha"></div>
+                                        <button type="button" onclick="document.body.textContent='clicked'">Continue</button>
+                                    </main></body></html>
+                                `);
+                                return;
+                            }
+
+
+                            if (
                                 url === '/never'
                             ) {
 
@@ -424,6 +480,13 @@ describe(
                     .toContain(
                         'Static Content',
                     );
+
+
+                expect(
+                    result.pageState?.continuationAttempts,
+                ).toHaveLength(
+                    0,
+                );
             },
 
             20_000,
@@ -581,6 +644,80 @@ describe(
                     );
             },
 
+            20_000,
+        );
+
+
+        it(
+            'recovers a benign soft interstitial before returning page evidence',
+            async () => {
+
+                const result = await new PlaywrightRenderer().render(
+                    `${baseUrl}/soft-interstitial`,
+                    { settleTimeMs: 0 },
+                );
+
+                expect(result.html).toContain('Recovered content');
+                expect(result.pageState?.initial.state).toBe('SOFT_INTERSTITIAL');
+                expect(result.pageState?.final.state).toBe('NORMAL_CONTENT');
+                expect(result.pageState?.continuationAttempts).toHaveLength(1);
+                expect(result.pageState?.continuationAttempts[0]?.pageChanged).toBe(true);
+            },
+            20_000,
+        );
+
+
+        it(
+            'stops after a continuation action produces no meaningful change',
+            async () => {
+
+                const result = await new PlaywrightRenderer().render(
+                    `${baseUrl}/unchanged-interstitial`,
+                    { settleTimeMs: 0 },
+                );
+
+                expect(result.pageState?.final.state).toBe('SOFT_INTERSTITIAL');
+                expect(result.pageState?.continuationAttempts).toHaveLength(1);
+                expect(result.pageState?.continuationAttempts[0]?.pageChanged).toBe(false);
+            },
+            20_000,
+        );
+
+
+        it(
+            'rejects an unrecovered interstitial when usable content is required',
+            async () => {
+
+                await expect(
+                    new PlaywrightRenderer().render(
+                        `${baseUrl}/unchanged-interstitial`,
+                        {
+                            settleTimeMs: 0,
+                            requireNormalContent: true,
+                        },
+                    ),
+                ).rejects.toMatchObject({
+                    name: 'BrowserRenderError',
+                    code: 'PAGE_STATE_BLOCKED',
+                });
+            },
+            20_000,
+        );
+
+
+        it(
+            'never activates controls on a CAPTCHA-like page',
+            async () => {
+
+                const result = await new PlaywrightRenderer().render(
+                    `${baseUrl}/captcha-interstitial`,
+                    { settleTimeMs: 0 },
+                );
+
+                expect(result.html).toContain('g-recaptcha');
+                expect(result.pageState?.final.state).toBe('CAPTCHA');
+                expect(result.pageState?.continuationAttempts).toHaveLength(0);
+            },
             20_000,
         );
     },

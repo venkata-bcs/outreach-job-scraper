@@ -76,6 +76,47 @@ describe(
     () => {
 
         it(
+            'requires recovered normal content from the shared renderer',
+            async () => {
+
+                let observedOptions:
+                    Parameters<BrowserRenderer['render']>[1];
+
+                const renderer:
+                    BrowserRenderer = {
+
+                        async render(
+                            _url,
+                            options,
+                        ) {
+
+                            observedOptions =
+                                options;
+
+                            return createRenderedPage();
+                        },
+                    };
+
+
+                await new TargetAnalysisService(
+                    renderer,
+                    { settleTimeMs: 0 },
+                ).analyze({
+                    nodeId: 'normal-content',
+                    label: 'Normal content',
+                    url: 'https://example.test/',
+                });
+
+
+                expect(observedOptions)
+                    .toMatchObject({
+                        requireNormalContent:
+                            true,
+                    });
+            },
+        );
+
+        it(
             'discovers and curates useful values from a rendered page',
             async () => {
 

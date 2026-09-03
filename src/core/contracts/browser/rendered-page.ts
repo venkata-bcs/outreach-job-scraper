@@ -6,6 +6,10 @@ import type {
     NetworkResponse,
 } from './network-response.js';
 
+import type {
+    PageStateDiagnostics,
+} from '../../../page-state/contracts/page-state.js';
+
 
 export type RenderedPage = {
     /**
@@ -39,4 +43,11 @@ export type RenderedPage = {
      */
     networkCapture:
         NetworkCaptureSummary;
+
+    pageState?:
+        PageStateDiagnostics;
+
+    /** Present only when RenderOptions.screenshot was requested. */
+    screenshot?:
+        Buffer;
 };

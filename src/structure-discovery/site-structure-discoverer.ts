@@ -290,6 +290,10 @@ export class SiteStructureDiscoverer {
         const renderedPage =
             await this.renderer.render(
                 startUrl,
+                {
+                    requireNormalContent:
+                        true,
+                },
             );
 
 
@@ -919,6 +923,10 @@ try {
     const renderedPage =
         await this.renderer.render(
             requestedUrl,
+            {
+                requireNormalContent:
+                    true,
+            },
         );
 
 

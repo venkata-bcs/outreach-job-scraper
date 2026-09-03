@@ -1,302 +1,154 @@
+import type {
+    BrowserRenderer,
+} from '../../src/core/contracts/browser/browser-renderer.js';
+
 import {
-    chromium,
-    type Browser,
-} from 'playwright';
+    BrowserRenderError,
+} from '../../src/core/contracts/browser/browser-render-error.js';
+
+import {
+    PlaywrightRenderer,
+} from '../../src/browser/playwright-renderer.js';
 
 
-const PREVIEW_WIDTH =
-    390;
+const PREVIEW_WIDTH = 390;
+const PREVIEW_HEIGHT = 844;
+const PREVIEW_SETTLE_MS = 2_000;
+const PREVIEW_NAVIGATION_TIMEOUT_MS = 30_000;
+const MAX_CACHE_ENTRIES = 50;
 
-const PREVIEW_HEIGHT =
-    844;
 
-const PREVIEW_SETTLE_MS =
-    2_000;
+export type PagePreviewErrorCode =
+    | 'INVALID_PREVIEW_URL'
+    | 'UNUSABLE_PAGE_STATE'
+    | 'SCREENSHOT_UNAVAILABLE';
 
-const PREVIEW_NAVIGATION_TIMEOUT_MS =
-    30_000;
 
-const MAX_CACHE_ENTRIES =
-    50;
+export class PagePreviewError extends Error {
+    constructor(
+        readonly code: PagePreviewErrorCode,
+        message: string,
+        options?: { cause?: unknown },
+    ) {
+        super(message, { cause: options?.cause });
+        this.name = 'PagePreviewError';
+    }
+}
 
 
 /**
- * Generates a non-interactive PNG preview of a page.
- *
- * This service is intentionally separate from
- * SiteStructureDiscoverer and the real scraper pipeline.
+ * Caches previews produced by the shared BrowserRenderer pipeline.
+ * Navigation, page-state classification, recovery, stabilization and
+ * screenshot timing remain exclusively owned by PlaywrightRenderer.
  */
 export class PagePreviewService {
+    private readonly cache = new Map<string, Buffer>();
 
-    private browser:
-        Browser | null = null;
-
-
-    private readonly cache =
-        new Map<
-            string,
-            Buffer
-        >();
+    constructor(
+        private readonly renderer: BrowserRenderer = new PlaywrightRenderer(),
+    ) {}
 
 
-    async capture(
-        inputUrl:
-            string,
-    ): Promise<Buffer> {
+    async capture(inputUrl: string): Promise<Buffer> {
+        const url = this.normalizeUrl(inputUrl);
+        const cached = this.cache.get(url);
 
-        const url =
-            this.normalizeUrl(
-                inputUrl,
-            );
-
-
-        const cached =
-            this.cache.get(
-                url,
-            );
-
-
-        if (
-            cached !== undefined
-        ) {
-
-            /**
-             * Refresh insertion order so the bounded
-             * Map behaves like a tiny LRU cache.
-             */
-            this.cache.delete(
-                url,
-            );
-
-            this.cache.set(
-                url,
-                cached,
-            );
-
-
-            return cached;
+        if (cached !== undefined) {
+            this.cache.delete(url);
+            this.cache.set(url, cached);
+            return Buffer.from(cached);
         }
 
-
-        const browser =
-            await this.getBrowser();
-
-
-        const context =
-            await browser.newContext({
-                viewport: {
-                    width:
-                        PREVIEW_WIDTH,
-
-                    height:
-                        PREVIEW_HEIGHT,
-                },
-
-                deviceScaleFactor:
-                    1,
-            });
-
-
+        let rendered;
         try {
-
-            const page =
-                await context.newPage();
-
-
-            page.on(
-                'dialog',
-                dialog => {
-
-                    void dialog.dismiss();
+            rendered = await this.renderer.render(url, {
+                timeoutMs: PREVIEW_NAVIGATION_TIMEOUT_MS,
+                waitUntil: 'domcontentloaded',
+                settleTimeMs: PREVIEW_SETTLE_MS,
+                recoverSoftInterstitial: true,
+                maxSoftContinuationActions: 2,
+                requireNormalContent: true,
+                screenshot: {
+                    viewportWidth: PREVIEW_WIDTH,
+                    viewportHeight: PREVIEW_HEIGHT,
+                    fullPage: false,
+                    animations: 'disabled',
+                    caret: 'hide',
                 },
-            );
-
-
-            await page.goto(
-                url,
-                {
-                    waitUntil:
-                        'domcontentloaded',
-
-                    timeout:
-                        PREVIEW_NAVIGATION_TIMEOUT_MS,
-                },
-            );
-
-
-            await page.waitForTimeout(
-                PREVIEW_SETTLE_MS,
-            );
-
-
-            const screenshot =
-                await page.screenshot({
-                    type:
-                        'png',
-
-                    fullPage:
-                        false,
-
-                    animations:
-                        'disabled',
-
-                    caret:
-                        'hide',
-                });
-
-
-            this.storeCache(
-                url,
-                screenshot,
-            );
-
-
-            return screenshot;
-
-        } finally {
-
-            await context.close();
-        }
-    }
-
-
-    async close():
-        Promise<void> {
-
-        const browser =
-            this.browser;
-
-
-        this.browser =
-            null;
-
-        this.cache.clear();
-
-
-        if (
-            browser !== null
-            && browser.isConnected()
-        ) {
-
-            await browser.close();
-        }
-    }
-
-
-    private async getBrowser():
-        Promise<Browser> {
-
-        if (
-            this.browser !== null
-            && this.browser.isConnected()
-        ) {
-
-            return this.browser;
-        }
-
-
-        this.browser =
-            await chromium.launch({
-                headless:
-                    true,
             });
+        } catch (error) {
+            if (
+                error instanceof BrowserRenderError
+                && error.code === 'PAGE_STATE_BLOCKED'
+            ) {
+                throw new PagePreviewError(
+                    'UNUSABLE_PAGE_STATE',
+                    'Page preview is unavailable because usable content could not be reached safely.',
+                    { cause: error },
+                );
+            }
+            throw error;
+        }
 
+        if (
+            rendered.pageState?.final.state !== 'NORMAL_CONTENT'
+            || rendered.screenshot === undefined
+        ) {
+            throw new PagePreviewError(
+                'SCREENSHOT_UNAVAILABLE',
+                'The renderer did not produce a usable page screenshot.',
+            );
+        }
 
-        return this.browser;
+        const screenshot = Buffer.from(rendered.screenshot);
+        this.storeCache(url, screenshot);
+        return Buffer.from(screenshot);
     }
 
 
-    private normalizeUrl(
-        value:
-            string,
-    ): string {
-
-        const trimmed =
-            value.trim();
+    async close(): Promise<void> {
+        this.cache.clear();
+    }
 
 
-        if (
-            trimmed.length === 0
-        ) {
+    private normalizeUrl(value: string): string {
+        const trimmed = value.trim();
+        if (trimmed.length === 0) {
+            throw new PagePreviewError('INVALID_PREVIEW_URL', 'Preview URL is required.');
+        }
+        if (trimmed.length > 4_096) {
+            throw new PagePreviewError('INVALID_PREVIEW_URL', 'Preview URL is too long.');
+        }
 
-            throw new Error(
-                'Preview URL is required.',
+        let parsed: URL;
+        try {
+            parsed = new URL(trimmed);
+        } catch (error) {
+            throw new PagePreviewError(
+                'INVALID_PREVIEW_URL',
+                'Preview URL must be a valid absolute URL.',
+                { cause: error },
             );
         }
 
-
-        if (
-            trimmed.length > 4_096
-        ) {
-
-            throw new Error(
-                'Preview URL is too long.',
-            );
-        }
-
-
-        const parsed =
-            new URL(
-                trimmed,
-            );
-
-
-        if (
-            parsed.protocol !== 'http:'
-            && parsed.protocol !== 'https:'
-        ) {
-
-            throw new Error(
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            throw new PagePreviewError(
+                'INVALID_PREVIEW_URL',
                 'Preview URL must use HTTP or HTTPS.',
             );
         }
 
-
-        parsed.hash =
-            '';
-
-
+        parsed.hash = '';
         return parsed.toString();
     }
 
 
-    private storeCache(
-        url:
-            string,
-
-        image:
-            Buffer,
-    ): void {
-
-        this.cache.set(
-            url,
-            image,
-        );
-
-
-        while (
-            this.cache.size
-            > MAX_CACHE_ENTRIES
-        ) {
-
-            const oldest =
-                this.cache
-                    .keys()
-                    .next()
-                    .value;
-
-
-            if (
-                oldest === undefined
-            ) {
-
-                break;
-            }
-
-
-            this.cache.delete(
-                oldest,
-            );
+    private storeCache(url: string, image: Buffer): void {
+        this.cache.set(url, Buffer.from(image));
+        while (this.cache.size > MAX_CACHE_ENTRIES) {
+            const oldest = this.cache.keys().next().value;
+            if (oldest === undefined) break;
+            this.cache.delete(oldest);
         }
     }
 }

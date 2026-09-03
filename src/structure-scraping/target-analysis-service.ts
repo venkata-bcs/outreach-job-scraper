@@ -484,6 +484,9 @@ export class TargetAnalysisService {
                     {
                         settleTimeMs:
                             this.settleTimeMs,
+
+                        requireNormalContent:
+                            true,
                     },
                 );
 

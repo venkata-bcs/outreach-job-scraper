@@ -2,6 +2,7 @@ export type BrowserRenderErrorCode =
     | 'INVALID_OPTIONS'
     | 'BROWSER_LAUNCH_FAILED'
     | 'NAVIGATION_FAILED'
+    | 'PAGE_STATE_BLOCKED'
     | 'TIMEOUT'
     | 'RENDER_FAILED';
 

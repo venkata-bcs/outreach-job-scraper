@@ -7,6 +7,10 @@ import type {
     PagePreviewService,
 } from './page-preview-service.js';
 
+import {
+    PagePreviewError,
+} from './page-preview-service.js';
+
 
 const PREVIEW_PATH =
     '/api/structure/preview';
@@ -279,12 +283,22 @@ export async function tryHandleStructurePreviewRequest(
 
         sendJson(
             response,
-            500,
+            error instanceof PagePreviewError
+            && error.code === 'UNUSABLE_PAGE_STATE'
+                ? 422
+                : 500,
             {
                 error:
                     error instanceof Error
                         ? error.message
                         : 'Unable to generate page preview.',
+
+                ...(error instanceof PagePreviewError
+                    ? {
+                        code:
+                            error.code,
+                    }
+                    : {}),
             },
         );
 
