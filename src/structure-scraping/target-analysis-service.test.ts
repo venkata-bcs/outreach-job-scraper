@@ -317,6 +317,114 @@ describe(
 
 
         it(
+            'marks semantic enrichment partial when only some candidates receive AI suggestions',
+            async () => {
+
+                const renderer:
+                    BrowserRenderer = {
+
+                        async render() {
+
+                            return createRenderedPage();
+                        },
+                    };
+
+
+                const semanticInterpreter:
+                    FieldSemanticInterpreter = {
+
+                        async interpret(
+                            input,
+                        ) {
+
+                            const first =
+                                input.fields[0];
+
+
+                            if (
+                                first === undefined
+                            ) {
+
+                                return [];
+                            }
+
+
+                            return [
+                                {
+                                    candidateId:
+                                        first.candidateId,
+
+                                    aiRecommendation:
+                                        'Readable First Field',
+
+                                    description:
+                                        'Human-friendly meaning for the first field.',
+
+                                    confidence:
+                                        0.9,
+                                },
+                            ];
+                        },
+                    };
+
+
+                const service =
+                    new TargetAnalysisService(
+                        renderer,
+                        {
+                            settleTimeMs:
+                                0,
+
+                            semanticInterpreter,
+                        },
+                    );
+
+
+                const result =
+                    await service.analyze({
+                        nodeId:
+                            'node-home',
+
+                        label:
+                            'Home',
+
+                        url:
+                            'https://example.test/',
+                    });
+
+
+                expect(
+                    result.semanticStatus,
+                ).toBe(
+                    'PARTIAL',
+                );
+
+
+                expect(
+                    result.suggestions.some(
+                        suggestion =>
+                            suggestion.aiRecommendation
+                            === 'Readable First Field',
+                    ),
+                ).toBe(
+                    true,
+                );
+
+
+                expect(
+                    result.suggestions.some(
+                        suggestion =>
+                            suggestion.aiRecommendation
+                            === undefined,
+                    ),
+                ).toBe(
+                    true,
+                );
+            },
+        );
+
+
+        it(
     'preserves deterministic suggestions when semantic interpretation fails',
     async () => {
 
@@ -443,6 +551,249 @@ describe(
                 ).toEqual(
                     [],
                 );
+
+
+                expect(
+                    result.recordAnalysis,
+                ).toMatchObject({
+                    collectionDetected:
+                        false,
+
+                    recordCount:
+                        0,
+
+                    schemaFieldCount:
+                        0,
+                });
+            },
+        );
+
+
+        it(
+            'reports the real selected collection size instead of representative sample count',
+            async () => {
+
+                const renderer:
+                    BrowserRenderer = {
+
+                        async render() {
+
+                            return createRenderedPage({
+                                html: `
+                                    <!doctype html>
+                                    <html>
+                                        <body>
+                                            <main>
+                                                <section>
+                                                    <article><h2>Alpha</h2><span>10</span><a href="/a">Open A</a></article>
+                                                    <article><h2>Beta</h2><span>20</span><a href="/b">Open B</a></article>
+                                                    <article><h2>Gamma</h2><span>30</span><a href="/c">Open C</a></article>
+                                                    <article><h2>Delta</h2><span>40</span><a href="/d">Open D</a></article>
+                                                    <article><h2>Epsilon</h2><span>50</span><a href="/e">Open E</a></article>
+                                                </section>
+                                            </main>
+                                        </body>
+                                    </html>
+                                `,
+                            });
+                        },
+                    };
+
+
+                const service =
+                    new TargetAnalysisService(
+                        renderer,
+                        {
+                            settleTimeMs:
+                                0,
+                        },
+                    );
+
+
+                const result =
+                    await service.analyze({
+                        nodeId:
+                            'records',
+
+                        label:
+                            'Records',
+
+                        url:
+                            'https://example.test/',
+
+                        debug:
+                            true,
+                    });
+
+
+                expect(
+                    result.recordAnalysis.collectionDetected,
+                ).toBe(
+                    true,
+                );
+
+
+                expect(
+                    result.recordAnalysis.recordCount,
+                ).toBe(
+                    5,
+                );
+
+
+                expect(
+                    result.recordAnalysis.representativeSampleCount,
+                ).toBeLessThanOrEqual(
+                    3,
+                );
+
+
+                expect(
+                    result.developerDiagnostics?.records,
+                ).toHaveLength(
+                    5,
+                );
+
+
+                expect(
+                    result.developerDiagnostics?.selectedCollection
+                        ?.schemaFieldCount,
+                ).toBe(
+                    result.recordAnalysis.schemaFieldCount,
+                );
+            },
+        );
+
+
+        it(
+            'omits developer record evidence unless debug mode is explicitly enabled',
+            async () => {
+
+                const renderer:
+                    BrowserRenderer = {
+
+                        async render() {
+
+                            return createRenderedPage({
+                                html: `
+                                    <main>
+                                        <section>
+                                            <article><h2>Alpha</h2><span>10</span><a href="/a">A</a></article>
+                                            <article><h2>Beta</h2><span>20</span><a href="/b">B</a></article>
+                                            <article><h2>Gamma</h2><span>30</span><a href="/c">C</a></article>
+                                        </section>
+                                    </main>
+                                `,
+                            });
+                        },
+                    };
+
+
+                const service =
+                    new TargetAnalysisService(
+                        renderer,
+                        {
+                            settleTimeMs:
+                                0,
+                        },
+                    );
+
+
+                const result =
+                    await service.analyze({
+                        nodeId:
+                            'records',
+
+                        label:
+                            'Records',
+
+                        url:
+                            'https://example.test/',
+                    });
+
+
+                expect(
+                    result.recordAnalysis.recordCount,
+                ).toBeGreaterThanOrEqual(
+                    2,
+                );
+
+
+                expect(
+                    result.developerDiagnostics,
+                ).toBeUndefined();
+            },
+        );
+
+
+        it(
+            'returns safe empty developer diagnostics when no strong collection exists',
+            async () => {
+
+                const renderer:
+                    BrowserRenderer = {
+
+                        async render() {
+
+                            return createRenderedPage({
+                                html:
+                                    '<html><body><main><h1>Standalone page</h1></main></body></html>',
+                            });
+                        },
+                    };
+
+
+                const service =
+                    new TargetAnalysisService(
+                        renderer,
+                        {
+                            settleTimeMs:
+                                0,
+                        },
+                    );
+
+
+                const result =
+                    await service.analyze({
+                        nodeId:
+                            'standalone',
+
+                        label:
+                            'Standalone',
+
+                        url:
+                            'https://example.test/',
+
+                        debug:
+                            true,
+                    });
+
+
+                expect(
+                    result.recordAnalysis.collectionDetected,
+                ).toBe(
+                    false,
+                );
+
+
+                expect(
+                    result.recordAnalysis.recordCount,
+                ).toBe(
+                    0,
+                );
+
+
+                expect(
+                    result.developerDiagnostics,
+                ).toMatchObject({
+                    selectedCollection:
+                        null,
+
+                    records:
+                        [],
+
+                    fields:
+                        [],
+                });
             },
         );
     },

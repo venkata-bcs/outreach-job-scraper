@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
 
@@ -9,18 +8,31 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>
-        Website Structure Discovery
-    </title>
+    <title>Structure Discovery</title>
 
     <link
         rel="stylesheet"
         href="/styles.css"
     >
+
+    <link
+        rel="stylesheet"
+        href="/exact-ui.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/workspace-controls.css"
+    >
 </head>
 
 <body>
 
+    <!--
+        The existing scraper expects these original elements.
+        exact-ui.js reorganizes them into the production dashboard
+        after app.js initializes.
+    -->
     <main class="page">
 
         <header class="page-header">
@@ -195,7 +207,8 @@
 
 
     <script src="/app.js"></script>
+    <script src="/exact-ui.js"></script>
+    <script src="/workspace-controls.js"></script>
 
 </body>
-
 </html>

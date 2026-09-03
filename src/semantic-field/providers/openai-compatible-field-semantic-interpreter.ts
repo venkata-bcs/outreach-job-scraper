@@ -385,18 +385,22 @@ implements FieldSemanticInterpreter {
             [];
 
 
+        const batchErrors:
+            Error[] =
+            [];
+
+
         /**
          * Deliberately sequential.
          *
          * We do NOT fire several paid model
-         * requests in parallel.
+         * requests in parallel and we do NOT
+         * automatically retry failed batches.
          *
-         * This:
-         *
-         * - controls token usage
-         * - avoids overloading local Qwen
-         * - avoids OpenRouter request bursts
-         * - makes failures easier to diagnose
+         * A semantic batch is optional enrichment.
+         * One malformed/provider-truncated batch
+         * must not erase recommendations already
+         * produced by other successful batches.
          */
         for (
             let start = 0;
@@ -411,25 +415,85 @@ implements FieldSemanticInterpreter {
                 );
 
 
-            const batchSuggestions =
-                await this.interpretBatch(
-                    batch,
+            try {
+
+                const batchSuggestions =
+                    await this.interpretBatch(
+                        batch,
+                    );
+
+
+                suggestions.push(
+                    ...batchSuggestions,
+                );
+
+            } catch (
+                error
+            ) {
+
+                const normalized =
+                    error instanceof Error
+                        ? error
+                        : new Error(
+                            String(
+                                error,
+                            ),
+                        );
+
+
+                batchErrors.push(
+                    normalized,
                 );
 
 
-            suggestions.push(
-                ...batchSuggestions,
-            );
+                console.warn(
+                    '[SemanticField] batch failed; preserving successful semantic batches and deterministic fallback for this batch:',
+                    {
+                        batchStart:
+                            start,
+
+                        fieldCount:
+                            batch.length,
+
+                        candidateIds:
+                            batch.map(
+                                field =>
+                                    field.candidateId,
+                            ),
+
+                        error:
+                            normalized.message,
+                    },
+                );
+            }
         }
 
 
         /**
-         * Every batch is validated and returned
-         * in its technical input order.
+         * Preserve the previous all-or-nothing error
+         * signal when semantic enrichment produced
+         * nothing at all.
          *
-         * Since batches themselves are processed
-         * sequentially, the final result preserves
-         * the complete original order.
+         * TargetAnalysisService can therefore mark
+         * the complete semantic layer FAILED, while
+         * partial success returns only the successful
+         * candidate suggestions and lets deterministic
+         * fields fill the gaps.
+         */
+        if (
+            suggestions.length === 0
+            && batchErrors.length > 0
+        ) {
+
+            throw batchErrors[0];
+        }
+
+
+        /**
+         * Successful batches are already validated and
+         * ordered internally. Because batches run
+         * sequentially, the returned subset also retains
+         * original technical input order.
          */
         return suggestions;
     }

@@ -146,10 +146,17 @@ const semanticFieldInterpreter =
             'low',
 
         /**
-         * Hard output ceiling for each batch.
+         * Reasoning tokens and visible structured output
+         * share the completion budget on reasoning models.
+         *
+         * 512 was observed to truncate GLM-5.3-Flash after
+         * reasoning consumed almost the entire budget,
+         * producing invalid JSON. 1024 remains the provider
+         * hard safety ceiling while leaving enough room for
+         * the small strict JSON response.
          */
         maxTokensPerBatch:
-            512,
+            1024,
 
         /**
          * Timeout is per 5-field batch.
@@ -908,6 +915,65 @@ const server =
                         response,
                         'app.js',
                         'text/javascript; charset=utf-8',
+                    );
+
+
+                    return;
+                }
+
+
+                const dashboardAsset =
+                    request.method === 'GET'
+                        ? new Map<
+                            string,
+                            {
+                                filename: string;
+                                contentType: string;
+                            }
+                        >([
+                            [
+                                '/exact-ui.css',
+                                {
+                                    filename: 'exact-ui.css',
+                                    contentType: 'text/css; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/exact-ui.js',
+                                {
+                                    filename: 'exact-ui.js',
+                                    contentType: 'text/javascript; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/workspace-controls.css',
+                                {
+                                    filename: 'workspace-controls.css',
+                                    contentType: 'text/css; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/workspace-controls.js',
+                                {
+                                    filename: 'workspace-controls.js',
+                                    contentType: 'text/javascript; charset=utf-8',
+                                },
+                            ],
+                        ])
+                            .get(
+                                requestUrl.pathname,
+                            )
+                        : undefined;
+
+
+                if (
+                    dashboardAsset !== undefined
+                ) {
+
+                    await serveStaticFile(
+                        response,
+                        dashboardAsset.filename,
+                        dashboardAsset.contentType,
                     );
 
 

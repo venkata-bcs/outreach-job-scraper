@@ -186,6 +186,13 @@ export function parseStructureAnalyzeRequest(
             requireHttpUrl(
                 target.url,
             ),
+
+        ...(rawBody.debug === true
+            ? {
+                debug:
+                    true,
+            }
+            : {}),
     };
 }
 

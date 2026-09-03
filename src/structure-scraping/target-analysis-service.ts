@@ -54,6 +54,7 @@ import {
 
 import type {
     CollectionCandidate,
+    RecordFieldCandidate,
 } from '../record-discovery/contracts/record-discovery.js';
 
 import {
@@ -79,6 +80,15 @@ export type TargetAnalysisInput = {
 
     url:
         string;
+
+    /**
+     * Developer-only diagnostics switch.
+     *
+     * Normal callers should omit this. When enabled the
+     * result may include bounded technical record evidence.
+     */
+    debug?:
+        boolean;
 };
 
 
@@ -118,7 +128,168 @@ export type TargetAnalysisSuggestion =
 export type TargetSemanticStatus =
     | 'DISABLED'
     | 'SUCCESS'
+    | 'PARTIAL'
     | 'FAILED';
+
+
+export type TargetRecordAnalysis = {
+
+    collectionDetected:
+        boolean;
+
+    /**
+     * REAL selected collection size.
+     * Never derived from representative preview samples.
+     */
+    recordCount:
+        number;
+
+    schemaFieldCount:
+        number;
+
+    collectionScore?:
+        number;
+
+    contentEvidenceRatio?:
+        number;
+
+    structuredEvidenceRatio?:
+        number;
+
+    averageSchemaCoverage?:
+        number;
+
+    representativeSampleCount:
+        number;
+
+    suppressedCollectionCount:
+        number;
+
+    selectedCollectionId?:
+        string;
+};
+
+
+export type TargetDeveloperFieldDiagnostics = {
+
+    technicalFieldKey:
+        string;
+
+    label?:
+        string;
+
+    relativePath:
+        string;
+
+    occurrenceCount:
+        number;
+
+    coverage:
+        number;
+
+    sources:
+        readonly string[];
+
+    interactions:
+        readonly string[];
+
+    representativeValues:
+        readonly string[];
+};
+
+
+export type TargetDeveloperRecordDiagnostics = {
+
+    index:
+        number;
+
+    recordId:
+        string;
+
+    rootPath:
+        string;
+
+    fieldCount:
+        number;
+
+    confidence:
+        number;
+
+    fields:
+        readonly {
+            technicalFieldKey:
+                string;
+
+            label?:
+                string;
+
+            value:
+                string;
+
+            relativePath:
+                string;
+
+            source:
+                string;
+
+            interaction?:
+                string;
+
+            confidence:
+                number;
+        }[];
+};
+
+
+export type TargetDeveloperDiagnostics = {
+
+    selectedCollection: {
+        id:
+            string;
+
+        parentPath:
+            string;
+
+        recordCount:
+            number;
+
+        schemaFieldCount:
+            number;
+
+        quality:
+            number;
+
+        confidence:
+            number;
+    } | null;
+
+    records:
+        readonly TargetDeveloperRecordDiagnostics[];
+
+    fields:
+        readonly TargetDeveloperFieldDiagnostics[];
+
+    suppressedCollections:
+        readonly {
+            collectionId:
+                string;
+
+            retainedCollectionId:
+                string;
+
+            reason:
+                string;
+
+            recordCount:
+                number;
+
+            schemaFieldCount:
+                number;
+
+            quality:
+                number;
+        }[];
+};
 
 
 export type TargetAnalysisResult = {
@@ -149,6 +320,20 @@ export type TargetAnalysisResult = {
 
     semanticStatus:
         TargetSemanticStatus;
+
+    /**
+     * Lightweight deterministic record summary that is safe
+     * for the normal commercial UI.
+     */
+    recordAnalysis:
+        TargetRecordAnalysis;
+
+    /**
+     * Technical evidence is returned only when input.debug
+     * is explicitly true.
+     */
+    developerDiagnostics?:
+        TargetDeveloperDiagnostics;
 
     suggestions:
         TargetAnalysisSuggestion[];
@@ -346,9 +531,20 @@ export class TargetAnalysisService {
 
 
         const recordSuggestions =
-            this.createRecordSuggestions(
+            this.analyzeRecordCollections(
                 recordDiscovery.collections,
+                input.debug === true,
             );
+
+
+        if (
+            input.debug === true
+        ) {
+
+            this.logRecordDiagnosticsSummary(
+                recordSuggestions.recordAnalysis,
+            );
+        }
 
 
         /**
@@ -362,8 +558,8 @@ export class TargetAnalysisService {
          */
         const suggestions:
             UsefulFieldSuggestion[] =
-            recordSuggestions.length > 0
-                ? recordSuggestions
+            recordSuggestions.suggestions.length > 0
+                ? recordSuggestions.suggestions
                 : this.curator.curate(
                     propertyDiscovery.discovered,
                 );
@@ -419,22 +615,83 @@ export class TargetAnalysisService {
 
             semanticStatus,
 
+            recordAnalysis:
+                recordSuggestions.recordAnalysis,
+
+            ...(recordSuggestions.developerDiagnostics
+                === undefined
+                ? {}
+                : {
+                    developerDiagnostics:
+                        recordSuggestions.developerDiagnostics,
+                }),
+
             suggestions:
                 enrichedSuggestions,
         };
     }
 
 
-    private createRecordSuggestions(
+    private analyzeRecordCollections(
         collections:
             readonly CollectionCandidate[],
-    ): UsefulFieldSuggestion[] {
+
+        debug:
+            boolean,
+    ): {
+        suggestions:
+            UsefulFieldSuggestion[];
+
+        recordAnalysis:
+            TargetRecordAnalysis;
+
+        developerDiagnostics?:
+            TargetDeveloperDiagnostics;
+    } {
 
         if (
             collections.length === 0
         ) {
 
-            return [];
+            return {
+                suggestions:
+                    [],
+
+                recordAnalysis: {
+                    collectionDetected:
+                        false,
+
+                    recordCount:
+                        0,
+
+                    schemaFieldCount:
+                        0,
+
+                    representativeSampleCount:
+                        0,
+
+                    suppressedCollectionCount:
+                        0,
+                },
+
+                ...(debug
+                    ? {
+                        developerDiagnostics: {
+                            selectedCollection:
+                                null,
+
+                            records:
+                                [],
+
+                            fields:
+                                [],
+
+                            suppressedCollections:
+                                [],
+                        },
+                    }
+                    : {}),
+            };
         }
 
 
@@ -463,14 +720,466 @@ export class TargetAnalysisService {
             )
         ) {
 
-            return [];
+            return {
+                suggestions:
+                    [],
+
+                recordAnalysis: {
+                    collectionDetected:
+                        false,
+
+                    recordCount:
+                        0,
+
+                    schemaFieldCount:
+                        0,
+
+                    representativeSampleCount:
+                        0,
+
+                    suppressedCollectionCount:
+                        suppression.suppressed.length,
+                },
+
+                ...(debug
+                    ? {
+                        developerDiagnostics: {
+                            selectedCollection:
+                                null,
+
+                            records:
+                                [],
+
+                            fields:
+                                [],
+
+                            suppressedCollections:
+                                suppression.suppressed.map(
+                                    candidate => ({
+                                        collectionId:
+                                            candidate.ranked.collection.collectionId,
+
+                                        retainedCollectionId:
+                                            candidate.retainedCollectionId,
+
+                                        reason:
+                                            candidate.reason,
+
+                                        recordCount:
+                                            candidate.ranked.collection.records.length,
+
+                                        schemaFieldCount:
+                                            candidate.ranked.collection.schema.length,
+
+                                        quality:
+                                            candidate.ranked.qualityScore,
+                                    }),
+                                ),
+                        },
+                    }
+                    : {}),
+            };
         }
 
 
-        return this.recordFieldCurator
+        const suggestions =
+            this.recordFieldCurator
             .curate(
                 best.collection,
             );
+
+
+        const representativeSampleCount =
+            suggestions.reduce(
+                (
+                    maximum,
+                    suggestion,
+                ) => Math.max(
+                    maximum,
+                    Array.isArray(
+                        suggestion.representativeValues,
+                    )
+                        ? suggestion.representativeValues.length
+                        : 0,
+                ),
+                0,
+            );
+
+
+        const recordAnalysis:
+            TargetRecordAnalysis = {
+
+                collectionDetected:
+                    true,
+
+                recordCount:
+                    best.collection.records.length,
+
+                schemaFieldCount:
+                    best.collection.schema.length,
+
+                collectionScore:
+                    best.qualityScore,
+
+                contentEvidenceRatio:
+                    best.metrics.contentEvidenceRatio,
+
+                structuredEvidenceRatio:
+                    best.metrics.structuredEvidenceRatio,
+
+                averageSchemaCoverage:
+                    best.metrics.averageSchemaCoverage,
+
+                representativeSampleCount,
+
+                suppressedCollectionCount:
+                    suppression.suppressed.length,
+
+                selectedCollectionId:
+                    best.collection.collectionId,
+            };
+
+
+        return {
+            suggestions,
+
+            recordAnalysis,
+
+            ...(debug
+                ? {
+                    developerDiagnostics:
+                        this.createDeveloperDiagnostics(
+                            best,
+                            suppression.suppressed,
+                        ),
+                }
+                : {}),
+        };
+    }
+
+
+    private createDeveloperDiagnostics(
+        best:
+            RankedCollectionCandidate,
+
+        suppressed:
+            readonly {
+                ranked:
+                    RankedCollectionCandidate;
+
+                reason:
+                    string;
+
+                retainedCollectionId:
+                    string;
+            }[],
+    ): TargetDeveloperDiagnostics {
+
+        const collection =
+            best.collection;
+
+
+        return {
+            selectedCollection: {
+                id:
+                    collection.collectionId,
+
+                parentPath:
+                    collection.parentPath,
+
+                recordCount:
+                    collection.records.length,
+
+                schemaFieldCount:
+                    collection.schema.length,
+
+                quality:
+                    best.qualityScore,
+
+                confidence:
+                    collection.confidence,
+            },
+
+            records:
+                collection.records.map(
+                    (
+                        record,
+                        index,
+                    ) => ({
+                        index,
+
+                        recordId:
+                            record.recordId,
+
+                        rootPath:
+                            record.rootPath,
+
+                        fieldCount:
+                            record.fields.length,
+
+                        confidence:
+                            record.confidence,
+
+                        fields:
+                            record.fields.map(
+                                field => ({
+                                    technicalFieldKey:
+                                        field.fieldKey,
+
+                                    ...(field.label === undefined
+                                        ? {}
+                                        : {
+                                            label:
+                                                field.label,
+                                        }),
+
+                                    value:
+                                        field.value,
+
+                                    relativePath:
+                                        field.relativePath,
+
+                                    source:
+                                        field.source,
+
+                                    ...(field.interaction === undefined
+                                        ? {}
+                                        : {
+                                            interaction:
+                                                field.interaction,
+                                        }),
+
+                                    confidence:
+                                        field.confidence,
+                                }),
+                            ),
+                    }),
+                ),
+
+            fields:
+                collection.schema.map(
+                    schema => {
+
+                        const matching =
+                            collection.records
+                                .flatMap(
+                                    record =>
+                                        record.fields,
+                                )
+                                .filter(
+                                    field =>
+                                        field.fieldKey
+                                        === schema.fieldKey,
+                                );
+
+
+                        return {
+                            technicalFieldKey:
+                                schema.fieldKey,
+
+                            ...(schema.label === undefined
+                                ? {}
+                                : {
+                                    label:
+                                        schema.label,
+                                }),
+
+                            relativePath:
+                                schema.relativePath,
+
+                            occurrenceCount:
+                                schema.occurrenceCount,
+
+                            coverage:
+                                schema.coverage,
+
+                            sources:
+                                this.uniqueStrings(
+                                    matching.map(
+                                        field =>
+                                            field.source,
+                                    ),
+                                ),
+
+                            interactions:
+                                this.uniqueStrings(
+                                    matching
+                                        .map(
+                                            field =>
+                                                field.interaction,
+                                        )
+                                        .filter(
+                                            (
+                                                interaction,
+                                            ): interaction is NonNullable<
+                                                RecordFieldCandidate[
+                                                    'interaction'
+                                                ]
+                                            > =>
+                                                interaction
+                                                !== undefined,
+                                        ),
+                                ),
+
+                            representativeValues:
+                                this.collectDiagnosticRepresentativeValues(
+                                    matching,
+                                ),
+                        };
+                    },
+                ),
+
+            suppressedCollections:
+                suppressed.map(
+                    candidate => ({
+                        collectionId:
+                            candidate.ranked.collection.collectionId,
+
+                        retainedCollectionId:
+                            candidate.retainedCollectionId,
+
+                        reason:
+                            candidate.reason,
+
+                        recordCount:
+                            candidate.ranked.collection.records.length,
+
+                        schemaFieldCount:
+                            candidate.ranked.collection.schema.length,
+
+                        quality:
+                            candidate.ranked.qualityScore,
+                    }),
+                ),
+        };
+    }
+
+
+    private collectDiagnosticRepresentativeValues(
+        fields:
+            readonly RecordFieldCandidate[],
+    ): string[] {
+
+        const values:
+            string[] = [];
+
+
+        const seen =
+            new Set<string>();
+
+
+        for (
+            const field
+            of fields
+        ) {
+
+            const normalized =
+                field.value
+                    .normalize(
+                        'NFKC',
+                    )
+                    .replace(
+                        /\s+/gu,
+                        ' ',
+                    )
+                    .trim();
+
+
+            if (
+                normalized.length === 0
+                || seen.has(
+                    normalized,
+                )
+            ) {
+
+                continue;
+            }
+
+
+            seen.add(
+                normalized,
+            );
+
+
+            values.push(
+                normalized,
+            );
+
+
+            if (
+                values.length >= 3
+            ) {
+
+                break;
+            }
+        }
+
+
+        return values;
+    }
+
+
+    private uniqueStrings(
+        values:
+            readonly string[],
+    ): string[] {
+
+        return [
+            ...new Set(
+                values,
+            ),
+        ];
+    }
+
+
+    private logRecordDiagnosticsSummary(
+        analysis:
+            TargetRecordAnalysis,
+    ): void {
+
+        console.log(
+            '\n[Record Discovery]',
+        );
+
+
+        console.log(
+            `Collection detected: ${
+                analysis.collectionDetected
+                    ? 'YES'
+                    : 'NO'
+            }`,
+        );
+
+
+        console.log(
+            `Selected collection: ${
+                analysis.selectedCollectionId
+                ?? 'none'
+            }`,
+        );
+
+
+        console.log(
+            `Records: ${analysis.recordCount}`,
+        );
+
+
+        console.log(
+            `Schema fields: ${analysis.schemaFieldCount}`,
+        );
+
+
+        console.log(
+            `Quality: ${
+                analysis.collectionScore
+                ?? 'n/a'
+            }`,
+        );
+
+
+        console.log(
+            `Suppressed collections: ${analysis.suppressedCollectionCount}`,
+        );
     }
 
 
@@ -625,7 +1334,12 @@ export class TargetAnalysisService {
                     enriched,
 
                 semanticStatus:
-                    'SUCCESS',
+                    semanticSuggestions.length
+                    === candidates.length
+                        ? 'SUCCESS'
+                        : semanticSuggestions.length > 0
+                            ? 'PARTIAL'
+                            : 'FAILED',
             };
 
         } catch (

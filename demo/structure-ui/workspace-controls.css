@@ -1,0 +1,140 @@
+/* Additive split-pane controls; the existing panel order and design stay intact. */
+.structure-preview-image[hidden] {
+    display: none !important;
+}
+
+.exact-workbench.workspace-resizable {
+    --workspace-outer: 55%;
+    position: relative !important;
+    grid-template-columns: minmax(0, var(--workspace-outer)) minmax(0, 1fr) !important;
+}
+
+.workspace-inner-resizable {
+    --workspace-inner: 43%;
+    position: relative !important;
+    grid-template-columns: minmax(0, var(--workspace-inner)) minmax(0, 1fr) !important;
+}
+
+.workspace-resizable[data-left-visible="false"],
+.workspace-resizable[data-data-visible="false"],
+.workspace-inner-resizable[data-structure-visible="false"],
+.workspace-inner-resizable[data-preview-visible="false"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.workspace-panel-minimized { display: none !important; }
+
+.workspace-resize-handle {
+    position: absolute;
+    z-index: 40;
+    top: 7px;
+    bottom: 7px;
+    width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+    transform: translateX(-50%);
+}
+
+.workspace-resize-handle::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 4px;
+    width: 2px;
+    border-radius: 99px;
+    background: transparent;
+    transition: 140ms ease;
+}
+
+.workspace-resize-handle:hover::before,
+.workspace-resize-handle:focus-visible::before,
+.workspace-resize-handle.active::before {
+    background: #2d71e5;
+    box-shadow: 0 0 0 3px rgba(45, 113, 229, .13);
+}
+
+.workspace-resize-outer { left: var(--workspace-outer); }
+.workspace-resize-inner { left: var(--workspace-inner); }
+.workspace-resize-handle[hidden] { display: none !important; }
+
+body.workspace-is-resizing,
+body.workspace-is-resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
+}
+
+.workspace-minimize-button {
+    flex: 0 0 auto;
+    width: 27px;
+    height: 27px;
+    margin-left: 7px;
+    padding: 0 0 2px;
+    border: 1px solid #dce5f0;
+    border-radius: 7px;
+    cursor: pointer;
+    background: linear-gradient(180deg, #fff, #f7f9fc);
+    color: #687b94;
+    font-size: 16px;
+}
+
+.workspace-minimize-button:hover {
+    border-color: #a9c5ef;
+    background: #edf5ff;
+    color: #2165d5;
+}
+
+.workspace-minimized-dock {
+    position: absolute;
+    z-index: 45;
+    right: 14px;
+    bottom: 12px;
+    display: flex;
+    gap: 7px;
+}
+
+.workspace-restore-button {
+    height: 35px;
+    padding: 0 13px;
+    border: 1px solid #c4d4e8;
+    border-radius: 8px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 8px 24px rgba(34, 62, 101, .12);
+    color: #315071;
+    font-size: 9px;
+    font-weight: 750;
+}
+
+.workspace-restore-button::before { content: '↗'; margin-right: 7px; color: #286bd8; }
+.workspace-restore-button[hidden] { display: none !important; }
+
+.workspace-resize-backdrop {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    border: 1px dashed rgba(121, 151, 190, .3);
+    border-radius: 12px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 25% 20%, rgba(54, 119, 226, .09), transparent 27%),
+        radial-gradient(circle at 78% 74%, rgba(133, 74, 202, .07), transparent 31%),
+        linear-gradient(135deg, #f8fbff, #f1f6fc);
+    color: #4b6380;
+    opacity: 0;
+}
+
+.workspace-all-minimized .workspace-resize-backdrop { opacity: 1; }
+.workspace-resize-backdrop span { color: #3474df; font-size: 20px; }
+.workspace-resize-backdrop strong { margin-top: 8px; font-size: 12px; }
+.workspace-resize-backdrop small { margin-top: 6px; color: #8191a6; font-size: 9px; }
+
+@media (max-width: 1280px) {
+    .exact-workbench.workspace-resizable {
+        grid-template-columns: minmax(0, var(--workspace-outer)) minmax(0, 1fr) !important;
+    }
+    .workspace-inner-resizable {
+        grid-template-columns: minmax(0, var(--workspace-inner)) minmax(0, 1fr) !important;
+    }
+}

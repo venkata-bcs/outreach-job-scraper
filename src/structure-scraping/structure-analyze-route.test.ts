@@ -45,6 +45,43 @@ describe(
 
 
         it(
+            'passes through the explicit developer diagnostics flag',
+            () => {
+
+                expect(
+                    parseStructureAnalyzeRequest({
+                        debug:
+                            true,
+
+                        target: {
+                            nodeId:
+                                'node-1',
+
+                            label:
+                                'Home',
+
+                            url:
+                                'https://example.test/',
+                        },
+                    }),
+                ).toEqual({
+                    nodeId:
+                        'node-1',
+
+                    label:
+                        'Home',
+
+                    url:
+                        'https://example.test/',
+
+                    debug:
+                        true,
+                });
+            },
+        );
+
+
+        it(
             'rejects a missing target',
             () => {
 

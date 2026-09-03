@@ -669,6 +669,224 @@ describe(
 );
 
         it(
+            'preserves successful batches and continues after one malformed batch',
+            async () => {
+
+                const fields:
+                    SemanticFieldCandidate[] =
+                    Array.from(
+                        {
+                            length:
+                                12,
+                        },
+                        (
+                            _,
+                            index,
+                        ) => ({
+                            candidateId:
+                                `field-${index}`,
+
+                            fieldName:
+                                `technicalField${index}`,
+
+                            sampleValue:
+                                `sample-${index}`,
+
+                            type:
+                                'string',
+
+                            path:
+                                `root.field${index}`,
+
+                            source:
+                                'DOM',
+
+                            extractorId:
+                                'test-extractor',
+                        }),
+                    );
+
+
+                let callIndex =
+                    0;
+
+
+                const fetchImpl =
+                    vi.fn()
+                        .mockImplementation(
+                            async (
+                                _input,
+                                init,
+                            ) => {
+
+                                const currentCall =
+                                    callIndex;
+
+                                callIndex += 1;
+
+
+                                if (
+                                    currentCall === 1
+                                ) {
+
+                                    return jsonResponse({
+                                        choices: [
+                                            {
+                                                message: {
+                                                    content:
+                                                        '{"suggestions":',
+                                                },
+                                            },
+                                        ],
+                                    });
+                                }
+
+
+                                const request =
+                                    JSON.parse(
+                                        String(
+                                            init?.body,
+                                        ),
+                                    ) as {
+                                        messages: Array<{
+                                            role:
+                                                string;
+
+                                            content:
+                                                string;
+                                        }>;
+                                    };
+
+
+                                const userMessage =
+                                    request.messages.find(
+                                        message =>
+                                            message.role
+                                            === 'user',
+                                    );
+
+
+                                if (
+                                    userMessage === undefined
+                                ) {
+
+                                    throw new Error(
+                                        'Missing user message.',
+                                    );
+                                }
+
+
+                                const parsed =
+                                    JSON.parse(
+                                        userMessage.content,
+                                    ) as {
+                                        fields: Array<{
+                                            candidateId:
+                                                string;
+                                        }>;
+                                    };
+
+
+                                return jsonResponse({
+                                    choices: [
+                                        {
+                                            message: {
+                                                content:
+                                                    JSON.stringify({
+                                                        suggestions:
+                                                            parsed.fields.map(
+                                                                field => ({
+                                                                    candidateId:
+                                                                        field.candidateId,
+
+                                                                    aiRecommendation:
+                                                                        `Recommendation ${field.candidateId}`,
+
+                                                                    description:
+                                                                        `Description for ${field.candidateId}.`,
+
+                                                                    confidence:
+                                                                        0.9,
+                                                                }),
+                                                            ),
+                                                    }),
+                                            },
+                                        },
+                                    ],
+                                });
+                            },
+                        );
+
+
+                const warning =
+                    vi.spyOn(
+                        console,
+                        'warn',
+                    )
+                        .mockImplementation(
+                            () => undefined,
+                        );
+
+
+                try {
+
+                    const interpreter =
+                        new OpenAICompatibleFieldSemanticInterpreter({
+                            baseUrl:
+                                'http://127.0.0.1:8000',
+
+                            model:
+                                'test-model',
+
+                            batchSize:
+                                5,
+
+                            fetchImpl,
+                        });
+
+
+                    const result =
+                        await interpreter.interpret({
+                            fields,
+                        });
+
+
+                    expect(
+                        fetchImpl,
+                    ).toHaveBeenCalledTimes(
+                        3,
+                    );
+
+
+                    expect(
+                        result.map(
+                            suggestion =>
+                                suggestion.candidateId,
+                        ),
+                    ).toEqual([
+                        'field-0',
+                        'field-1',
+                        'field-2',
+                        'field-3',
+                        'field-4',
+                        'field-10',
+                        'field-11',
+                    ]);
+
+
+                    expect(
+                        warning,
+                    ).toHaveBeenCalledOnce();
+
+                } finally {
+
+                    warning.mockRestore();
+                }
+            },
+        );
+
+
+        it(
             'propagates HTTP failures without producing fake recommendations',
             async () => {
 
