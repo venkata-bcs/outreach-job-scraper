@@ -22,15 +22,6 @@ import {
     NetworkEvidenceCollector,
 } from './network-evidence-collector.js';
 
-import {
-    PageStateClassifier,
-} from '../page-state/page-state-classifier.js';
-
-import type {
-    PageStateClassification,
-    SoftContinuationDiagnostic,
-} from '../page-state/contracts/page-state.js';
-
 
 const DEFAULT_TIMEOUT_MS =
     30_000;
@@ -43,15 +34,9 @@ const DEFAULT_SETTLE_TIME_MS =
 const DEFAULT_WAIT_UNTIL =
     'domcontentloaded' as const;
 
-const MAX_SOFT_CONTINUATION_ACTIONS =
-    2;
-
 
 export class PlaywrightRenderer
 implements BrowserRenderer {
-
-    private readonly pageStateClassifier =
-        new PageStateClassifier();
 
     async render(
         url: string,
@@ -77,26 +62,12 @@ implements BrowserRenderer {
             options.headless
             ?? true;
 
-        const recoverSoftInterstitial =
-            options.recoverSoftInterstitial
-            ?? true;
-
-        const maxSoftContinuationActions =
-            options.maxSoftContinuationActions
-            ?? MAX_SOFT_CONTINUATION_ACTIONS;
-
-        const requireNormalContent =
-            options.requireNormalContent
-            ?? false;
-
 
         this.validateOptions(
             url,
             timeoutMs,
             settleTimeMs,
             options.network,
-            maxSoftContinuationActions,
-            options.screenshot,
         );
 
 
@@ -143,37 +114,12 @@ implements BrowserRenderer {
 
             const context =
                 await browser
-                    .newContext(
-                        options.screenshot === undefined
-                            ? {}
-                            : {
-                                viewport: {
-                                    width: options.screenshot.viewportWidth,
-                                    height: options.screenshot.viewportHeight,
-                                },
-                                deviceScaleFactor: 1,
-                            },
-                    );
+                    .newContext();
 
 
             const page =
                 await context
                     .newPage();
-
-            let documentStatusCode =
-                200;
-
-            page.on(
-                'response',
-                response => {
-                    if (
-                        response.request().resourceType() === 'document'
-                        && response.frame() === page.mainFrame()
-                    ) {
-                        documentStatusCode = response.status();
-                    }
-                },
-            );
 
 
             /**
@@ -226,115 +172,20 @@ implements BrowserRenderer {
              * to the same point at which the
              * DOM snapshot is taken.
              */
-            let html =
-                await page.content();
-
-            let title =
-                await page.title();
-
-            let finalUrl =
-                page.url();
-
-            const initialPageState =
-                await this.pageStateClassifier
-                    .classify(
-                        html,
-                        finalUrl,
-                        documentStatusCode,
-                    );
-
-            let finalPageState:
-                PageStateClassification =
-                initialPageState;
-
-            const continuationAttempts:
-                SoftContinuationDiagnostic[] =
-                [];
-
-            if (
-                recoverSoftInterstitial
-                && initialPageState.state
-                    === 'SOFT_INTERSTITIAL'
-            ) {
-
-                console.log(
-                    `[Page State] State: SOFT_INTERSTITIAL `
-                    + `Confidence: ${initialPageState.confidence.toFixed(2)} `
-                    + `Safe actions: ${initialPageState.safeActions.length}`,
+            const [
+                html,
+                title,
+            ] =
+                await Promise.all(
+                    [
+                        page.content(),
+                        page.title(),
+                    ],
                 );
 
-                for (
-                    let attempt = 1;
-                    attempt <= maxSoftContinuationActions;
-                    attempt += 1
-                ) {
 
-                    const action =
-                        finalPageState.safeActions.length === 1
-                            ? finalPageState.safeActions[0]
-                            : undefined;
-
-                    if (
-                        finalPageState.state !== 'SOFT_INTERSTITIAL'
-                        || action === undefined
-                        || action.confidence < 0.85
-                    ) {
-                        break;
-                    }
-
-                    const beforeHtml = html;
-                    const beforeState = finalPageState;
-
-                    try {
-                        await page
-                            .locator(action.elementPath)
-                            .first()
-                            .click({
-                                timeout: Math.min(timeoutMs, 5_000),
-                            });
-
-                        if (settleTimeMs > 0) {
-                            await page.waitForTimeout(settleTimeMs);
-                        }
-                    } catch {
-                        break;
-                    }
-
-                    html = await page.content();
-                    title = await page.title();
-                    finalUrl = page.url();
-                    finalPageState =
-                        await this.pageStateClassifier
-                            .classify(html, finalUrl, documentStatusCode);
-
-                    const pageChanged =
-                        this.hasMeaningfullyChanged(
-                            beforeHtml,
-                            html,
-                            beforeState,
-                            finalPageState,
-                        );
-
-                    continuationAttempts.push({
-                        attempt,
-                        actionConfidence: action.confidence,
-                        pageChanged,
-                        previousState: beforeState.state,
-                        newState: finalPageState.state,
-                    });
-
-                    console.log(
-                        `[Soft Continuation] Attempt: ${attempt} `
-                        + `Action confidence: ${action.confidence.toFixed(2)} `
-                        + `Page changed: ${pageChanged ? 'YES' : 'NO'} `
-                        + `New state: ${finalPageState.state}`,
-                    );
-
-                    if (!pageChanged) {
-                        break;
-                    }
-                }
-            }
+            const finalUrl =
+                page.url();
 
 
             /**
@@ -352,27 +203,6 @@ implements BrowserRenderer {
              */
             await networkCollector
                 .drain();
-
-            if (
-                requireNormalContent
-                && finalPageState.state !== 'NORMAL_CONTENT'
-            ) {
-                throw new BrowserRenderError(
-                    'PAGE_STATE_BLOCKED',
-                    url,
-                    `Rendered page is not usable content: ${finalPageState.state}.`,
-                );
-            }
-
-            const screenshot =
-                options.screenshot === undefined
-                    ? undefined
-                    : await page.screenshot({
-                        type: 'png',
-                        fullPage: options.screenshot.fullPage ?? false,
-                        animations: options.screenshot.animations ?? 'disabled',
-                        caret: options.screenshot.caret ?? 'hide',
-                    });
 
 
             return {
@@ -392,20 +222,6 @@ implements BrowserRenderer {
                 networkCapture:
                     networkCollector
                         .getSummary(),
-
-                pageState: {
-                    initial:
-                        initialPageState,
-
-                    final:
-                        finalPageState,
-
-                    continuationAttempts,
-                },
-
-                ...(screenshot === undefined
-                    ? {}
-                    : { screenshot }),
             };
 
         } catch (
@@ -516,12 +332,6 @@ implements BrowserRenderer {
         network:
             NetworkCaptureOptions
             | undefined,
-
-        maxSoftContinuationActions:
-            number,
-
-        screenshot:
-            RenderOptions['screenshot'],
     ): void {
 
         if (
@@ -550,36 +360,6 @@ implements BrowserRenderer {
                 'INVALID_OPTIONS',
                 url,
                 'settleTimeMs must be a finite number greater than or equal to zero.',
-            );
-        }
-
-
-        if (
-            !Number.isSafeInteger(maxSoftContinuationActions)
-            || maxSoftContinuationActions < 0
-            || maxSoftContinuationActions > MAX_SOFT_CONTINUATION_ACTIONS
-        ) {
-            throw new BrowserRenderError(
-                'INVALID_OPTIONS',
-                url,
-                `maxSoftContinuationActions must be an integer from 0 to ${MAX_SOFT_CONTINUATION_ACTIONS}.`,
-            );
-        }
-
-
-        if (
-            screenshot !== undefined
-            && (
-                !Number.isSafeInteger(screenshot.viewportWidth)
-                || screenshot.viewportWidth <= 0
-                || !Number.isSafeInteger(screenshot.viewportHeight)
-                || screenshot.viewportHeight <= 0
-            )
-        ) {
-            throw new BrowserRenderError(
-                'INVALID_OPTIONS',
-                url,
-                'Screenshot viewport dimensions must be positive safe integers.',
             );
         }
 
@@ -632,36 +412,6 @@ implements BrowserRenderer {
                 'network.bodyReadTimeoutMs must be greater than zero.',
             );
         }
-    }
-
-
-    private hasMeaningfullyChanged(
-        beforeHtml:
-            string,
-
-        afterHtml:
-            string,
-
-        before:
-            PageStateClassification,
-
-        after:
-            PageStateClassification,
-    ): boolean {
-
-        if (beforeHtml === afterHtml) {
-            return false;
-        }
-
-        const textIncrease = after.metrics.meaningfulTextLength
-            - before.metrics.meaningfulTextLength;
-        const diversityIncrease = after.metrics.structuralDiversity
-            - before.metrics.structuralDiversity;
-
-        return textIncrease >= 20
-            || diversityIncrease >= 2
-            || after.metrics.repeatedCollectionCount
-                > before.metrics.repeatedCollectionCount;
     }
 
 
