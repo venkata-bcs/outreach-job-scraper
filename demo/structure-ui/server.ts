@@ -22,6 +22,22 @@ import {
 } from '../../src/browser/playwright-renderer.js';
 
 import {
+    BrowserRenderError,
+} from '../../src/core/contracts/browser/browser-render-error.js';
+
+import {
+    BrowserSessionManager,
+} from '../../src/browser-session/browser-session-manager.js';
+
+import {
+    BrowserSessionHandoffService,
+} from '../../src/browser-session/browser-session-handoff-service.js';
+
+import {
+    tryHandleBrowserSessionRequest,
+} from '../../src/browser-session/browser-session-route.js';
+
+import {
     SiteStructureDiscoverer,
 } from '../../src/structure-discovery/site-structure-discoverer.js';
 
@@ -92,6 +108,27 @@ const CURRENT_DIRECTORY =
  */
 const pagePreviewService =
     new PagePreviewService();
+
+
+/**
+ * Shared user-visible browser-session owner.
+ *
+ * Headful is intentional:
+ * CAPTCHA/login/security states require the user to act manually.
+ *
+ * No challenge is solved or submitted by Agentic Loop.
+ */
+const browserSessionManager =
+    new BrowserSessionManager({
+        headless:
+            false,
+    });
+
+
+const browserSessionHandoffService =
+    new BrowserSessionHandoffService(
+        browserSessionManager,
+    );
 
 /**
  * Live target analysis used by the Scrape Plan.
@@ -734,6 +771,55 @@ async function handleDiscovery(
         error
     ) {
 
+        if (
+            error instanceof BrowserRenderError
+            && error.code
+                === 'PAGE_STATE_BLOCKED'
+            && (
+                error.pageState
+                    === 'CAPTCHA'
+                || error.pageState
+                    === 'LOGIN_REQUIRED'
+                || error.pageState
+                    === 'SECURITY_CHALLENGE'
+            )
+        ) {
+
+            const action =
+                error.pageState
+                    === 'CAPTCHA'
+                    ? 'CAPTCHA'
+                    : error.pageState
+                        === 'LOGIN_REQUIRED'
+                        ? 'LOGIN'
+                        : 'MANUAL_INTERVENTION';
+
+
+            sendJson(
+                response,
+                409,
+                {
+                    error:
+                        'Manual browser action is required before structure discovery can continue.',
+
+                    code:
+                        'USER_ACTION_REQUIRED',
+
+                    decision:
+                        'USER_ACTION_REQUIRED',
+
+                    pageState:
+                        error.pageState,
+
+                    action,
+                },
+            );
+
+
+            return;
+        }
+
+
         const message =
             error instanceof Error
                 ? error.message
@@ -768,6 +854,30 @@ const server =
 
                         `http://${HOST}:${PORT}`,
                     );
+
+
+                /**
+                 * -----------------------------------------
+                 * Interactive browser-session API
+                 * -----------------------------------------
+                 *
+                 * Handles:
+                 *
+                 * POST   /api/browser-session/start
+                 * GET    /api/browser-session/:id/status
+                 * POST   /api/browser-session/:id/resume
+                 * DELETE /api/browser-session/:id
+                 */
+                if (
+                    await tryHandleBrowserSessionRequest(
+                        request,
+                        response,
+                        browserSessionHandoffService,
+                    )
+                ) {
+
+                    return;
+                }
 
 
                 /**
@@ -1046,6 +1156,13 @@ async function shutdown():
 
 
     try {
+
+        /**
+         * Close any user-visible challenge/login sessions.
+         */
+        await browserSessionHandoffService
+            .closeAll();
+
 
         /**
          * Close screenshot-preview Chromium.

@@ -259,6 +259,29 @@ const discoveryStatus =
         '#discoveryStatus',
     );
 
+
+let activeBrowserHandoff =
+    null;
+
+let browserHandoffPanel =
+    null;
+
+let browserHandoffState =
+    null;
+
+let browserHandoffMessage =
+    null;
+
+let browserHandoffResumeButton =
+    null;
+
+let browserHandoffCancelButton =
+    null;
+
+let browserHandoffInFlight =
+    false;
+
+
 function ensurePreviewUi() {
 
     if (
@@ -4082,6 +4105,625 @@ function setDiscoveryLoading(
 }
 
 
+function ensureBrowserHandoffUi() {
+
+    if (
+        browserHandoffPanel
+        !== null
+    ) {
+
+        return;
+    }
+
+
+    if (
+        document.getElementById(
+            'browserHandoffStyles',
+        ) === null
+    ) {
+
+        const style =
+            document.createElement(
+                'style',
+            );
+
+
+        style.id =
+            'browserHandoffStyles';
+
+
+        style.textContent = `
+            .browser-handoff-panel {
+                margin: 14px 0;
+                padding: 14px;
+                border: 1px solid #f4c66a;
+                border-radius: 12px;
+                background: linear-gradient(180deg, #fffaf0 0%, #fffdf8 100%);
+                box-shadow: 0 8px 24px rgba(120, 78, 0, 0.08);
+            }
+
+            .browser-handoff-panel[hidden] {
+                display: none !important;
+            }
+
+            .browser-handoff-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+
+            .browser-handoff-header strong {
+                color: #7a4d00;
+                font-size: 13px;
+            }
+
+            .browser-handoff-state {
+                padding: 4px 8px;
+                border-radius: 999px;
+                background: #fff0c8;
+                color: #8a5b00;
+                font-size: 9px;
+                font-weight: 800;
+                letter-spacing: 0.04em;
+            }
+
+            .browser-handoff-message {
+                margin: 8px 0 12px;
+                color: #6d5b3b;
+                font-size: 11px;
+                line-height: 1.5;
+            }
+
+            .browser-handoff-actions {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .browser-handoff-actions button {
+                min-height: 34px;
+                padding: 7px 11px;
+                border-radius: 8px;
+                font-size: 10px;
+                font-weight: 800;
+                cursor: pointer;
+            }
+
+            .browser-handoff-resume {
+                border: 1px solid #2563eb;
+                background: #2563eb;
+                color: #ffffff;
+            }
+
+            .browser-handoff-cancel {
+                border: 1px solid #d6dde8;
+                background: #ffffff;
+                color: #516078;
+            }
+
+            .browser-handoff-actions button:disabled {
+                cursor: default;
+                opacity: 0.6;
+            }
+        `;
+
+
+        document.head.append(
+            style,
+        );
+    }
+
+
+    browserHandoffPanel =
+        document.createElement(
+            'div',
+        );
+
+
+    browserHandoffPanel.id =
+        'browserHandoffPanel';
+
+    browserHandoffPanel.className =
+        'browser-handoff-panel';
+
+    browserHandoffPanel.hidden =
+        true;
+
+
+    browserHandoffPanel.innerHTML = `
+        <div class="browser-handoff-header">
+            <strong>
+                Human browser action required
+            </strong>
+
+            <span
+                id="browserHandoffState"
+                class="browser-handoff-state"
+            >
+                WAITING
+            </span>
+        </div>
+
+        <div
+            id="browserHandoffMessage"
+            class="browser-handoff-message"
+        >
+            Complete the required action in the opened browser.
+        </div>
+
+        <div class="browser-handoff-actions">
+            <button
+                id="browserHandoffResumeButton"
+                type="button"
+                class="browser-handoff-resume"
+            >
+                I've Completed Verification
+            </button>
+
+            <button
+                id="browserHandoffCancelButton"
+                type="button"
+                class="browser-handoff-cancel"
+            >
+                Cancel
+            </button>
+        </div>
+    `;
+
+
+    discoverForm.insertAdjacentElement(
+        'afterend',
+        browserHandoffPanel,
+    );
+
+
+    browserHandoffState =
+        document.getElementById(
+            'browserHandoffState',
+        );
+
+    browserHandoffMessage =
+        document.getElementById(
+            'browserHandoffMessage',
+        );
+
+    browserHandoffResumeButton =
+        document.getElementById(
+            'browserHandoffResumeButton',
+        );
+
+    browserHandoffCancelButton =
+        document.getElementById(
+            'browserHandoffCancelButton',
+        );
+
+
+    browserHandoffResumeButton
+        .addEventListener(
+            'click',
+            () => {
+
+                void resumeBrowserHandoff();
+            },
+        );
+
+
+    browserHandoffCancelButton
+        .addEventListener(
+            'click',
+            () => {
+
+                void closeBrowserHandoff();
+            },
+        );
+}
+
+
+function setBrowserHandoffBusy(
+    busy,
+) {
+
+    browserHandoffInFlight =
+        busy;
+
+
+    if (
+        browserHandoffResumeButton
+        !== null
+    ) {
+
+        browserHandoffResumeButton.disabled =
+            busy;
+    }
+
+
+    if (
+        browserHandoffCancelButton
+        !== null
+    ) {
+
+        browserHandoffCancelButton.disabled =
+            busy;
+    }
+}
+
+
+function showBrowserHandoff(
+    result,
+) {
+
+    ensureBrowserHandoffUi();
+
+
+    activeBrowserHandoff = {
+        sessionId:
+            result.sessionId,
+
+        pageState:
+            result.pageState,
+
+        evaluation:
+            result.evaluation,
+    };
+
+
+    browserHandoffPanel.hidden =
+        false;
+
+
+    browserHandoffState.textContent =
+        result.pageState
+        ?? 'USER ACTION';
+
+
+    browserHandoffMessage.textContent =
+        result.evaluation?.message
+        ?? 'Complete the required action manually in the opened browser, then continue.';
+
+
+    browserHandoffResumeButton.hidden =
+        false;
+
+    browserHandoffResumeButton.textContent =
+        'I\'ve Completed Verification';
+
+    browserHandoffCancelButton.textContent =
+        'Cancel';
+}
+
+
+async function closeBrowserHandoff() {
+
+    const current =
+        activeBrowserHandoff;
+
+
+    activeBrowserHandoff =
+        null;
+
+
+    if (
+        browserHandoffPanel
+        !== null
+    ) {
+
+        browserHandoffPanel.hidden =
+            true;
+    }
+
+
+    if (
+        current?.sessionId
+    ) {
+
+        try {
+
+            await fetch(
+                `/api/browser-session/${encodeURIComponent(current.sessionId)}`,
+                {
+                    method:
+                        'DELETE',
+                },
+            );
+
+        } catch {
+
+            // Best-effort cleanup only.
+        }
+    }
+}
+
+
+async function startBrowserHandoff(
+    url,
+) {
+
+    ensureBrowserHandoffUi();
+
+    setBrowserHandoffBusy(
+        true,
+    );
+
+
+    browserHandoffPanel.hidden =
+        false;
+
+    browserHandoffState.textContent =
+        'OPENING';
+
+    browserHandoffMessage.textContent =
+        'Opening a user-visible browser. Complete only the action requested by the website.';
+
+
+    try {
+
+        const response =
+            await fetch(
+                '/api/browser-session/start',
+                {
+                    method:
+                        'POST',
+
+                    headers: {
+                        'content-type':
+                            'application/json',
+                    },
+
+                    body:
+                        JSON.stringify({
+                            url,
+                        }),
+                },
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !response.ok
+        ) {
+
+            throw new Error(
+                result.error
+                ?? 'Unable to start interactive browser session.',
+            );
+        }
+
+
+        if (
+            typeof result.sessionId
+                !== 'string'
+        ) {
+
+            throw new Error(
+                'Interactive browser did not return a session id.',
+            );
+        }
+
+
+        if (
+            result.evaluation?.decision
+                === 'USER_ACTION_REQUIRED'
+        ) {
+
+            showBrowserHandoff(
+                result,
+            );
+
+
+            discoveryStatus.textContent =
+                'Complete the required action in the opened browser, then click “I\'ve Completed Verification”.';
+
+
+            return;
+        }
+
+
+        if (
+            result.evaluation?.decision
+                === 'ALLOW'
+        ) {
+
+            showBrowserHandoff(
+                result,
+            );
+
+
+            browserHandoffState.textContent =
+                'READY';
+
+            browserHandoffMessage.textContent =
+                'The interactive browser already reached usable content. The verified session is preserved.';
+
+            browserHandoffResumeButton.hidden =
+                true;
+
+            browserHandoffCancelButton.textContent =
+                'Close Browser';
+
+
+            discoveryStatus.textContent =
+                'Interactive browser reached usable content and the same session is preserved.';
+
+
+            return;
+        }
+
+
+        await closeBrowserHandoff();
+
+
+        throw new Error(
+            result.evaluation?.message
+            ?? 'The interactive browser cannot safely continue this page.',
+        );
+
+    } catch (
+        error
+    ) {
+
+        activeBrowserHandoff =
+            null;
+
+        browserHandoffState.textContent =
+            'FAILED';
+
+        browserHandoffMessage.textContent =
+            error instanceof Error
+                ? error.message
+                : 'Unable to start interactive browser session.';
+
+
+        throw error;
+
+    } finally {
+
+        setBrowserHandoffBusy(
+            false,
+        );
+    }
+}
+
+
+async function resumeBrowserHandoff() {
+
+    if (
+        activeBrowserHandoff === null
+        || browserHandoffInFlight
+    ) {
+
+        return;
+    }
+
+
+    setBrowserHandoffBusy(
+        true,
+    );
+
+
+    browserHandoffState.textContent =
+        'CHECKING';
+
+    browserHandoffMessage.textContent =
+        'Checking the exact browser page without refreshing or navigating it...';
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/browser-session/${encodeURIComponent(activeBrowserHandoff.sessionId)}/resume`,
+                {
+                    method:
+                        'POST',
+                },
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !response.ok
+        ) {
+
+            throw new Error(
+                result.error
+                ?? 'Unable to resume browser session.',
+            );
+        }
+
+
+        if (
+            result.evaluation?.decision
+                === 'USER_ACTION_REQUIRED'
+        ) {
+
+            showBrowserHandoff(
+                result,
+            );
+
+
+            discoveryStatus.textContent =
+                'The website still requires manual action in the opened browser.';
+
+
+            return;
+        }
+
+
+        if (
+            result.evaluation?.decision
+                === 'ALLOW'
+        ) {
+
+            activeBrowserHandoff = {
+                sessionId:
+                    result.sessionId,
+
+                pageState:
+                    result.pageState,
+
+                evaluation:
+                    result.evaluation,
+            };
+
+
+            browserHandoffState.textContent =
+                'VERIFIED';
+
+            browserHandoffMessage.textContent =
+                'Verification is complete. Agentic Loop kept the exact same browser page, context, cookies and session alive.';
+
+            browserHandoffResumeButton.hidden =
+                true;
+
+            browserHandoffCancelButton.textContent =
+                'Close Browser';
+
+
+            discoveryStatus.textContent =
+                'Verification complete. The same browser session is ready for structure discovery.';
+
+
+            return;
+        }
+
+
+        throw new Error(
+            result.evaluation?.message
+            ?? 'The page did not become usable after manual action.',
+        );
+
+    } catch (
+        error
+    ) {
+
+        browserHandoffState.textContent =
+            'ERROR';
+
+        browserHandoffMessage.textContent =
+            error instanceof Error
+                ? error.message
+                : 'Unable to resume browser session.';
+
+
+        discoveryStatus.textContent =
+            browserHandoffMessage.textContent;
+
+    } finally {
+
+        setBrowserHandoffBusy(
+            false,
+        );
+    }
+}
+
+
 async function discoverWebsite(
     url,
 ) {
@@ -4128,6 +4770,43 @@ async function discoverWebsite(
         if (
             !response.ok
         ) {
+
+            if (
+                result?.code
+                    === 'USER_ACTION_REQUIRED'
+                && result?.decision
+                    === 'USER_ACTION_REQUIRED'
+            ) {
+
+                structureTree =
+                    null;
+
+                selectedNodeIds.clear();
+                collapsedNodeIds.clear();
+                clearScrapeSubmissionStatus();
+
+                indexStructureTree();
+
+
+                websiteValue.textContent =
+                    'Verification required';
+
+
+                discoveryStatus.textContent =
+                    'Opening an interactive browser for the required manual action...';
+
+
+                refresh();
+
+
+                await startBrowserHandoff(
+                    url,
+                );
+
+
+                return;
+            }
+
 
             throw new Error(
                 result.error

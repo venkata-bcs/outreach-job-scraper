@@ -1,3 +1,8 @@
+import type {
+    PageState,
+} from '../../../page-state/contracts/page-state.js';
+
+
 export type BrowserRenderErrorCode =
     | 'INVALID_OPTIONS'
     | 'BROWSER_LAUNCH_FAILED'
@@ -17,6 +22,10 @@ extends Error {
     readonly url:
         string;
 
+    readonly pageState:
+        PageState
+        | undefined;
+
 
     constructor(
         code:
@@ -31,6 +40,9 @@ extends Error {
         options?:
             {
                 cause?: unknown;
+
+                pageState?:
+                    PageState;
             },
     ) {
 
@@ -53,5 +65,9 @@ extends Error {
 
         this.url =
             url;
+
+
+        this.pageState =
+            options?.pageState;
     }
 }

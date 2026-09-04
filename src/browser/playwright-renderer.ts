@@ -576,6 +576,10 @@ implements BrowserRenderer {
                     'PAGE_STATE_BLOCKED',
                     url,
                     `Rendered page is not usable content: ${finalPageState.state}.`,
+                    {
+                        pageState:
+                            finalPageState.state,
+                    },
                 );
             }
 
