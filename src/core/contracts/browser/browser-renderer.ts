@@ -11,50 +11,19 @@ export type BrowserWaitUntil =
 
 
 export type NetworkCaptureOptions = {
-    /**
-     * Network collection is enabled by
-     * default in Phase 13.
-     */
+    /** Network collection is enabled by default. */
     enabled?: boolean;
 
-    /**
-     * Maximum xhr/fetch response records
-     * retained for one render.
-     *
-     * Default:
-     * 200.
-     */
+    /** Maximum xhr/fetch response records retained for one render. */
     maxResponses?: number;
 
-    /**
-     * Maximum retained body size for one
-     * response.
-     *
-     * Default:
-     * 1 MiB.
-     */
+    /** Maximum retained body size for one response. */
     maxBodyBytes?: number;
 
-    /**
-     * Maximum combined retained body size
-     * across the entire page render.
-     *
-     * Default:
-     * 4 MiB.
-     */
+    /** Maximum combined retained body size across the render. */
     maxTotalBodyBytes?: number;
 
-    /**
-     * Maximum amount of time spent waiting
-     * for an individual Playwright response
-     * body.
-     *
-     * Important for streaming or problematic
-     * responses.
-     *
-     * Default:
-     * 2 seconds.
-     */
+    /** Maximum time spent waiting for an individual response body. */
     bodyReadTimeoutMs?: number;
 };
 
@@ -68,6 +37,35 @@ export type BrowserScreenshotOptions = {
 };
 
 
+export type BrowserSessionNavigationMode =
+    | 'NAVIGATE'
+    | 'CURRENT_PAGE';
+
+
+export type BrowserSessionRenderOptions = {
+    /**
+     * Session owned by BrowserSessionManager.
+     *
+     * The renderer never closes this browser/context/page.
+     */
+    sessionId:
+        string;
+
+    /**
+     * NAVIGATE:
+     * navigate the retained page to render(url).
+     *
+     * CURRENT_PAGE:
+     * do not navigate or refresh. Inspect the page exactly as it exists
+     * after a user has completed an allowed manual action.
+     *
+     * Default: NAVIGATE.
+     */
+    navigation?:
+        BrowserSessionNavigationMode;
+};
+
+
 export type RenderOptions = {
     timeoutMs?: number;
 
@@ -76,6 +74,11 @@ export type RenderOptions = {
 
     settleTimeMs?: number;
 
+    /**
+     * Used only when PlaywrightRenderer owns a new browser.
+     * A managed browser session already decided its headless/headful mode
+     * when BrowserSessionManager created it.
+     */
     headless?: boolean;
 
     recoverSoftInterstitial?: boolean;
@@ -87,12 +90,18 @@ export type RenderOptions = {
     /** Capture this same recovered page after final classification. */
     screenshot?: BrowserScreenshotOptions;
 
-    /**
-     * Phase 13 browser-network evidence
-     * policy.
-     */
+    /** Browser-network evidence policy. */
     network?:
         NetworkCaptureOptions;
+
+    /**
+     * Optional persistent browser session.
+     *
+     * When omitted, render() keeps its historical behavior:
+     * create browser -> render -> close browser.
+     */
+    browserSession?:
+        BrowserSessionRenderOptions;
 };
 
 

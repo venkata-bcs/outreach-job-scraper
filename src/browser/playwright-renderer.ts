@@ -2,6 +2,9 @@ import {
     chromium,
     errors as playwrightErrors,
     type Browser,
+    type BrowserContext,
+    type Page,
+    type Response,
 } from 'playwright';
 
 import type {
@@ -22,45 +25,108 @@ import {
     NetworkEvidenceCollector,
 } from './network-evidence-collector.js';
 
+import {
+    PageStateClassifier,
+} from '../page-state/page-state-classifier.js';
+
+import type {
+    PageStateClassification,
+    SoftContinuationDiagnostic,
+} from '../page-state/contracts/page-state.js';
+
+import type {
+    BrowserSessionManager,
+} from '../browser-session/browser-session-manager.js';
+
 
 const DEFAULT_TIMEOUT_MS =
     30_000;
 
-
 const DEFAULT_SETTLE_TIME_MS =
     250;
 
-
 const DEFAULT_WAIT_UNTIL =
     'domcontentloaded' as const;
+
+const MAX_SOFT_CONTINUATION_ACTIONS =
+    2;
+
+
+export type PlaywrightRendererOptions = {
+    /**
+     * Optional owner of long-lived browser sessions.
+     *
+     * Supplying this does not change normal render behavior.
+     * It is used only when RenderOptions.browserSession is supplied.
+     */
+    sessionManager?:
+        BrowserSessionManager;
+};
 
 
 export class PlaywrightRenderer
 implements BrowserRenderer {
 
+    private readonly pageStateClassifier =
+        new PageStateClassifier();
+
+    private readonly sessionManager:
+        BrowserSessionManager
+        | undefined;
+
+
+    constructor(
+        options:
+            PlaywrightRendererOptions = {},
+    ) {
+
+        this.sessionManager =
+            options.sessionManager;
+    }
+
+
     async render(
-        url: string,
-        options: RenderOptions = {},
+        url:
+            string,
+
+        options:
+            RenderOptions = {},
     ): Promise<RenderedPage> {
 
         const timeoutMs =
             options.timeoutMs
             ?? DEFAULT_TIMEOUT_MS;
 
-
         const settleTimeMs =
             options.settleTimeMs
             ?? DEFAULT_SETTLE_TIME_MS;
-
 
         const waitUntil =
             options.waitUntil
             ?? DEFAULT_WAIT_UNTIL;
 
-
         const headless =
             options.headless
             ?? true;
+
+        const recoverSoftInterstitial =
+            options.recoverSoftInterstitial
+            ?? true;
+
+        const maxSoftContinuationActions =
+            options.maxSoftContinuationActions
+            ?? MAX_SOFT_CONTINUATION_ACTIONS;
+
+        const requireNormalContent =
+            options.requireNormalContent
+            ?? false;
+
+        const browserSession =
+            options.browserSession;
+
+        const sessionNavigation =
+            browserSession?.navigation
+            ?? 'NAVIGATE';
 
 
         this.validateOptions(
@@ -68,6 +134,10 @@ implements BrowserRenderer {
             timeoutMs,
             settleTimeMs,
             options.network,
+            maxSoftContinuationActions,
+            options.screenshot,
+            browserSession,
+            sessionNavigation,
         );
 
 
@@ -75,58 +145,203 @@ implements BrowserRenderer {
             Browser
             | undefined;
 
+        let context:
+            BrowserContext
+            | undefined;
+
+        let page:
+            Page
+            | undefined;
+
+        let ownsBrowser =
+            false;
 
         let networkCollector:
             NetworkEvidenceCollector
             | undefined;
 
+        let onDocumentResponse:
+            ((response: Response) => void)
+            | undefined;
 
-        try {
 
-            browser =
-                await chromium.launch(
-                    {
-                        headless,
-                    },
-                );
-
-        } catch (
-            error
+        /**
+         * Resolve the page lifecycle first.
+         *
+         * Managed session:
+         *     acquire existing browser/context/page and NEVER close it here.
+         *
+         * Normal render:
+         *     preserve historical create-and-close behavior.
+         */
+        if (
+            browserSession
+            !== undefined
         ) {
 
-            throw new BrowserRenderError(
-                'BROWSER_LAUNCH_FAILED',
-                url,
-                `Unable to launch Chromium for ${url}.`,
-                {
-                    cause:
-                        error,
-                },
-            );
+            try {
+
+                const resources =
+                    await this.sessionManager!
+                        .acquire(
+                            browserSession.sessionId,
+                        );
+
+
+                browser =
+                    resources.browser;
+
+                context =
+                    resources.context;
+
+                page =
+                    resources.page;
+
+
+                if (
+                    options.screenshot
+                    !== undefined
+                ) {
+
+                    await page.setViewportSize({
+                        width:
+                            options.screenshot.viewportWidth,
+
+                        height:
+                            options.screenshot.viewportHeight,
+                    });
+                }
+
+            } catch (
+                error
+            ) {
+
+                throw new BrowserRenderError(
+                    'SESSION_UNAVAILABLE',
+                    url,
+                    `Browser session is unavailable for ${url}.`,
+                    {
+                        cause:
+                            error,
+                    },
+                );
+            }
+
+        } else {
+
+            try {
+
+                browser =
+                    await chromium.launch({
+                        headless,
+                    });
+
+
+                ownsBrowser =
+                    true;
+
+
+                context =
+                    await browser.newContext(
+                        options.screenshot === undefined
+                            ? {}
+                            : {
+                                viewport: {
+                                    width:
+                                        options.screenshot.viewportWidth,
+
+                                    height:
+                                        options.screenshot.viewportHeight,
+                                },
+
+                                deviceScaleFactor:
+                                    1,
+                            },
+                    );
+
+
+                page =
+                    await context.newPage();
+
+            } catch (
+                error
+            ) {
+
+                if (
+                    browser
+                    !== undefined
+                    && browser.isConnected()
+                ) {
+
+                    await browser.close()
+                        .catch(
+                            () => {
+                                // Best-effort cleanup only.
+                            },
+                        );
+                }
+
+
+                throw new BrowserRenderError(
+                    'BROWSER_LAUNCH_FAILED',
+                    url,
+                    `Unable to launch Chromium for ${url}.`,
+                    {
+                        cause:
+                            error,
+                    },
+                );
+            }
         }
 
 
         let navigationCompleted =
-            false;
+            sessionNavigation
+            === 'CURRENT_PAGE';
+
+
+        let documentStatusCode =
+            200;
 
 
         try {
 
-            const context =
-                await browser
-                    .newContext();
+            /**
+             * Track only main-frame document responses produced while this
+             * render owns the observation window.
+             *
+             * CURRENT_PAGE intentionally begins with 200 because the original
+             * manual navigation happened before this renderer attached.
+             * Page-state/body challenge evidence still remains authoritative.
+             */
+            onDocumentResponse =
+                (
+                    response:
+                        Response,
+                ) => {
+
+                    if (
+                        response.request().resourceType()
+                            === 'document'
+                        && response.frame()
+                            === page!.mainFrame()
+                    ) {
+
+                        documentStatusCode =
+                            response.status();
+                    }
+                };
 
 
-            const page =
-                await context
-                    .newPage();
+            page.on(
+                'response',
+                onDocumentResponse,
+            );
 
 
             /**
-             * Attach BEFORE navigation.
-             *
-             * Otherwise early API responses
-             * can be permanently missed.
+             * Attach before renderer-owned navigation so early API responses
+             * are not missed.
              */
             networkCollector =
                 new NetworkEvidenceCollector(
@@ -139,23 +354,30 @@ implements BrowserRenderer {
             );
 
 
-            await page.goto(
-                url,
-                {
-                    timeout:
-                        timeoutMs,
+            if (
+                sessionNavigation
+                === 'NAVIGATE'
+            ) {
 
-                    waitUntil,
-                },
-            );
+                await page.goto(
+                    url,
+                    {
+                        timeout:
+                            timeoutMs,
+
+                        waitUntil,
+                    },
+                );
 
 
-            navigationCompleted =
-                true;
+                navigationCompleted =
+                    true;
+            }
 
 
             if (
-                settleTimeMs > 0
+                settleTimeMs
+                > 0
             ) {
 
                 await page.waitForTimeout(
@@ -164,45 +386,220 @@ implements BrowserRenderer {
             }
 
 
-            /**
-             * This snapshot defines the
-             * evidence collection cutoff.
-             *
-             * We collect network activity up
-             * to the same point at which the
-             * DOM snapshot is taken.
-             */
-            const [
-                html,
-                title,
-            ] =
-                await Promise.all(
-                    [
-                        page.content(),
-                        page.title(),
-                    ],
-                );
+            let html =
+                await page.content();
 
+            let title =
+                await page.title();
 
-            const finalUrl =
+            let finalUrl =
                 page.url();
 
 
-            /**
-             * Prevent new responses from
-             * entering the evidence set after
-             * the DOM snapshot.
-             */
+            const initialPageState =
+                await this.pageStateClassifier
+                    .classify(
+                        html,
+                        finalUrl,
+                        documentStatusCode,
+                    );
+
+
+            let finalPageState:
+                PageStateClassification =
+                initialPageState;
+
+
+            const continuationAttempts:
+                SoftContinuationDiagnostic[] =
+                [];
+
+
+            if (
+                recoverSoftInterstitial
+                && initialPageState.state
+                    === 'SOFT_INTERSTITIAL'
+            ) {
+
+                console.log(
+                    `[Page State] State: SOFT_INTERSTITIAL `
+                    + `Confidence: ${initialPageState.confidence.toFixed(2)} `
+                    + `Safe actions: ${initialPageState.safeActions.length}`,
+                );
+
+
+                for (
+                    let attempt =
+                        1;
+
+                    attempt
+                        <= maxSoftContinuationActions;
+
+                    attempt +=
+                        1
+                ) {
+
+                    const action =
+                        finalPageState.safeActions.length
+                            === 1
+                            ? finalPageState.safeActions[0]
+                            : undefined;
+
+
+                    if (
+                        finalPageState.state
+                            !== 'SOFT_INTERSTITIAL'
+                        || action
+                            === undefined
+                        || action.confidence
+                            < 0.85
+                    ) {
+
+                        break;
+                    }
+
+
+                    const beforeHtml =
+                        html;
+
+                    const beforeState =
+                        finalPageState;
+
+
+                    try {
+
+                        await page
+                            .locator(
+                                action.elementPath,
+                            )
+                            .first()
+                            .click({
+                                timeout:
+                                    Math.min(
+                                        timeoutMs,
+                                        5_000,
+                                    ),
+                            });
+
+
+                        if (
+                            settleTimeMs
+                            > 0
+                        ) {
+
+                            await page.waitForTimeout(
+                                settleTimeMs,
+                            );
+                        }
+
+                    } catch {
+
+                        break;
+                    }
+
+
+                    html =
+                        await page.content();
+
+                    title =
+                        await page.title();
+
+                    finalUrl =
+                        page.url();
+
+
+                    finalPageState =
+                        await this.pageStateClassifier
+                            .classify(
+                                html,
+                                finalUrl,
+                                documentStatusCode,
+                            );
+
+
+                    const pageChanged =
+                        this.hasMeaningfullyChanged(
+                            beforeHtml,
+                            html,
+                            beforeState,
+                            finalPageState,
+                        );
+
+
+                    continuationAttempts.push({
+                        attempt,
+
+                        actionConfidence:
+                            action.confidence,
+
+                        pageChanged,
+
+                        previousState:
+                            beforeState.state,
+
+                        newState:
+                            finalPageState.state,
+                    });
+
+
+                    console.log(
+                        `[Soft Continuation] Attempt: ${attempt} `
+                        + `Action confidence: ${action.confidence.toFixed(2)} `
+                        + `Page changed: ${pageChanged ? 'YES' : 'NO'} `
+                        + `New state: ${finalPageState.state}`,
+                    );
+
+
+                    if (
+                        !pageChanged
+                    ) {
+
+                        break;
+                    }
+                }
+            }
+
+
             networkCollector.stop();
 
-
-            /**
-             * Critical:
-             * wait for response bodies already
-             * being processed.
-             */
             await networkCollector
                 .drain();
+
+
+            if (
+                requireNormalContent
+                && finalPageState.state
+                    !== 'NORMAL_CONTENT'
+            ) {
+
+                throw new BrowserRenderError(
+                    'PAGE_STATE_BLOCKED',
+                    url,
+                    `Rendered page is not usable content: ${finalPageState.state}.`,
+                );
+            }
+
+
+            const screenshot =
+                options.screenshot
+                    === undefined
+                    ? undefined
+                    : await page.screenshot({
+                        type:
+                            'png',
+
+                        fullPage:
+                            options.screenshot.fullPage
+                            ?? false,
+
+                        animations:
+                            options.screenshot.animations
+                            ?? 'disabled',
+
+                        caret:
+                            options.screenshot.caret
+                            ?? 'hide',
+                    });
 
 
             return {
@@ -222,6 +619,25 @@ implements BrowserRenderer {
                 networkCapture:
                     networkCollector
                         .getSummary(),
+
+                pageState: {
+                    initial:
+                        initialPageState,
+
+                    final:
+                        finalPageState,
+
+                    continuationAttempts,
+                },
+
+                ...(
+                    screenshot
+                        === undefined
+                        ? {}
+                        : {
+                            screenshot,
+                        }
+                ),
             };
 
         } catch (
@@ -230,8 +646,7 @@ implements BrowserRenderer {
 
             if (
                 error
-                instanceof
-                BrowserRenderError
+                instanceof BrowserRenderError
             ) {
 
                 throw error;
@@ -240,8 +655,7 @@ implements BrowserRenderer {
 
             if (
                 error
-                instanceof
-                playwrightErrors.TimeoutError
+                instanceof playwrightErrors.TimeoutError
             ) {
 
                 throw new BrowserRenderError(
@@ -298,19 +712,37 @@ implements BrowserRenderer {
 
 
             if (
-                browser
+                page
                 !== undefined
+                && onDocumentResponse
+                    !== undefined
             ) {
 
-                await browser
-                    .close()
+                page.off(
+                    'response',
+                    onDocumentResponse,
+                );
+            }
+
+
+            /**
+             * Critical session rule:
+             *
+             * Only close a browser this renderer created itself.
+             * BrowserSessionManager remains the sole owner of managed sessions.
+             */
+            if (
+                ownsBrowser
+                && browser
+                    !== undefined
+            ) {
+
+                await browser.close()
                     .catch(
                         () => {
-
                             /**
-                             * Never mask the primary
-                             * render error with cleanup
-                             * failure.
+                             * Never mask the primary render error
+                             * with cleanup failure.
                              */
                         },
                     );
@@ -332,13 +764,27 @@ implements BrowserRenderer {
         network:
             NetworkCaptureOptions
             | undefined,
+
+        maxSoftContinuationActions:
+            number,
+
+        screenshot:
+            RenderOptions['screenshot'],
+
+        browserSession:
+            RenderOptions['browserSession'],
+
+        sessionNavigation:
+            'NAVIGATE'
+            | 'CURRENT_PAGE',
     ): void {
 
         if (
             !Number.isFinite(
                 timeoutMs,
             )
-            || timeoutMs <= 0
+            || timeoutMs
+                <= 0
         ) {
 
             throw new BrowserRenderError(
@@ -353,7 +799,8 @@ implements BrowserRenderer {
             !Number.isFinite(
                 settleTimeMs,
             )
-            || settleTimeMs < 0
+            || settleTimeMs
+                < 0
         ) {
 
             throw new BrowserRenderError(
@@ -361,6 +808,100 @@ implements BrowserRenderer {
                 url,
                 'settleTimeMs must be a finite number greater than or equal to zero.',
             );
+        }
+
+
+        if (
+            !Number.isSafeInteger(
+                maxSoftContinuationActions,
+            )
+            || maxSoftContinuationActions
+                < 0
+            || maxSoftContinuationActions
+                > MAX_SOFT_CONTINUATION_ACTIONS
+        ) {
+
+            throw new BrowserRenderError(
+                'INVALID_OPTIONS',
+                url,
+                `maxSoftContinuationActions must be an integer from 0 to ${MAX_SOFT_CONTINUATION_ACTIONS}.`,
+            );
+        }
+
+
+        if (
+            screenshot
+            !== undefined
+            && (
+                !Number.isSafeInteger(
+                    screenshot.viewportWidth,
+                )
+                || screenshot.viewportWidth
+                    <= 0
+                || !Number.isSafeInteger(
+                    screenshot.viewportHeight,
+                )
+                || screenshot.viewportHeight
+                    <= 0
+            )
+        ) {
+
+            throw new BrowserRenderError(
+                'INVALID_OPTIONS',
+                url,
+                'Screenshot viewport dimensions must be positive safe integers.',
+            );
+        }
+
+
+        if (
+            browserSession
+            !== undefined
+        ) {
+
+            if (
+                this.sessionManager
+                === undefined
+            ) {
+
+                throw new BrowserRenderError(
+                    'INVALID_OPTIONS',
+                    url,
+                    'browserSession requires PlaywrightRenderer to be configured with a BrowserSessionManager.',
+                );
+            }
+
+
+            if (
+                typeof browserSession.sessionId
+                    !== 'string'
+                || browserSession.sessionId
+                    .trim()
+                    .length
+                    === 0
+            ) {
+
+                throw new BrowserRenderError(
+                    'INVALID_OPTIONS',
+                    url,
+                    'browserSession.sessionId is required.',
+                );
+            }
+
+
+            if (
+                sessionNavigation
+                    !== 'NAVIGATE'
+                && sessionNavigation
+                    !== 'CURRENT_PAGE'
+            ) {
+
+                throw new BrowserRenderError(
+                    'INVALID_OPTIONS',
+                    url,
+                    'browserSession.navigation must be NAVIGATE or CURRENT_PAGE.',
+                );
+            }
         }
 
 
@@ -415,6 +956,50 @@ implements BrowserRenderer {
     }
 
 
+    private hasMeaningfullyChanged(
+        beforeHtml:
+            string,
+
+        afterHtml:
+            string,
+
+        before:
+            PageStateClassification,
+
+        after:
+            PageStateClassification,
+    ): boolean {
+
+        if (
+            beforeHtml
+            === afterHtml
+        ) {
+
+            return false;
+        }
+
+
+        const textIncrease =
+            after.metrics.meaningfulTextLength
+            - before.metrics.meaningfulTextLength;
+
+
+        const diversityIncrease =
+            after.metrics.structuralDiversity
+            - before.metrics.structuralDiversity;
+
+
+        return (
+            textIncrease
+                >= 20
+            || diversityIncrease
+                >= 2
+            || after.metrics.repeatedCollectionCount
+                > before.metrics.repeatedCollectionCount
+        );
+    }
+
+
     private validateNonNegativeInteger(
         url:
             string,
@@ -440,7 +1025,8 @@ implements BrowserRenderer {
             !Number.isInteger(
                 value,
             )
-            || value < 0
+            || value
+                < 0
         ) {
 
             throw new BrowserRenderError(
