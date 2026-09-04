@@ -60,6 +60,144 @@ describe('PageStateClassifier', () => {
         expect(result.safeActions).toHaveLength(0);
     });
 
+    it(
+    'detects one safe GET continuation despite unrelated footer navigation',
+    async () => {
+        const result =
+            await classifier.classify(
+                `
+                <html>
+                    <body>
+                        <main>
+                            <p>
+                                One step remains.
+                            </p>
+
+                            <form method="get" action="/continue">
+                                <button type="submit">
+                                    Continue
+                                </button>
+                            </form>
+                        </main>
+
+                        <footer>
+                            <a href="/terms">Terms</a>
+                            <a href="/privacy">Privacy</a>
+                            <a href="/help">Help</a>
+                        </footer>
+                    </body>
+                </html>
+                `,
+                'https://example.test/',
+            );
+
+
+          
+
+
+        expect(
+            result.state,
+        ).toBe(
+            'SOFT_INTERSTITIAL',
+        );
+
+        expect(
+            result.safeActions,
+        ).toHaveLength(
+            1,
+        );
+    },
+);
+
+it(
+    'keeps genuine repeated primary content from being treated as a soft interstitial',
+    async () => {
+        const result =
+            await classifier.classify(
+                `
+                <html>
+                    <body>
+                        <main>
+                            <button type="button">
+                                Continue
+                            </button>
+
+                            <section>
+                                <article>
+                                    <span>Alpha</span>
+                                    <span>100</span>
+                                </article>
+
+                                <article>
+                                    <span>Beta</span>
+                                    <span>200</span>
+                                </article>
+
+                                <article>
+                                    <span>Gamma</span>
+                                    <span>300</span>
+                                </article>
+                            </section>
+                        </main>
+
+                        <footer>
+                            <a href="/terms">Terms</a>
+                            <a href="/privacy">Privacy</a>
+                        </footer>
+                    </body>
+                </html>
+                `,
+                'https://example.test/',
+            );
+
+        expect(
+            result.metrics.repeatedCollectionCount,
+        ).toBeGreaterThan(
+            0,
+        );
+
+        expect(
+            result.state,
+        ).not.toBe(
+            'SOFT_INTERSTITIAL',
+        );
+    },
+);
+
+it(
+    'never auto-submits a POST continuation form',
+    async () => {
+        const result =
+            await classifier.classify(
+                `
+                <main>
+                    <p>One step remains.</p>
+
+                    <form method="post" action="/continue">
+                        <button type="submit">
+                            Continue
+                        </button>
+                    </form>
+                </main>
+                `,
+                'https://example.test/',
+            );
+
+
+
+        expect(
+            result.state,
+        ).not.toBe(
+            'SOFT_INTERSTITIAL',
+        );
+
+        expect(
+            result.safeActions,
+        ).toHaveLength(
+            0,
+        );
+    },
+);
     it('classifies an access-denied document status before soft continuation', async () => {
         const result = await classifier.classify(`
             <main><p>Temporary page.</p><button type="button">Proceed</button></main>

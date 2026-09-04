@@ -4,7 +4,10 @@ import type { BrowserRenderer, RenderOptions } from '../core/contracts/browser/b
 import type { RenderedPage } from '../core/contracts/browser/rendered-page.js';
 import { BrowserRenderError } from '../core/contracts/browser/browser-render-error.js';
 import { PlaywrightRenderer } from '../browser/playwright-renderer.js';
-import { PagePreviewError, PagePreviewService } from '../../demo/structure-ui/page-preview-service.js';
+import {
+    PagePreviewError,
+    PagePreviewService,
+} from '../page-preview/page-preview-service.js';
 
 function normalResult(screenshot = Buffer.from('png')): RenderedPage {
     return {
@@ -29,7 +32,12 @@ function normalResult(screenshot = Buffer.from('png')): RenderedPage {
 
 describe('PagePreviewService', () => {
     it('delegates usable rendering and screenshot capture to BrowserRenderer', async () => {
-        const render = vi.fn(async () => normalResult());
+        const render = vi.fn(
+    async (
+        _url: string,
+        _options?: RenderOptions,
+    ) => normalResult(),
+);
         const service = new PagePreviewService({ render });
         await expect(service.capture('https://example.test/')).resolves.toEqual(Buffer.from('png'));
         expect(render).toHaveBeenCalledOnce();

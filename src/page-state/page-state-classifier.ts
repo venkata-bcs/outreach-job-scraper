@@ -20,31 +20,209 @@ function isHidden($: CheerioAPI, element: Element): boolean {
         || /(?:display\s*:\s*none|visibility\s*:\s*hidden)/u.test(style);
 }
 
-function isSafeAction($: CheerioAPI, element: Element, currentUrl?: string): boolean {
-    if (isHidden($, element)
+function isPeripheralAction(
+    $: CheerioAPI,
+    element: Element,
+): boolean {
+    return $(element).closest(
+        'nav, footer, aside, [role="navigation"], [role="contentinfo"]',
+    ).length > 0;
+}
+
+
+function isSafeGetForm(
+    $: CheerioAPI,
+    element: Element,
+    currentUrl?: string,
+): boolean {
+    const form = $(element).closest('form').first();
+
+    if (form.length === 0) {
+        return false;
+    }
+
+    const method =
+        (form.attr('method') ?? 'get')
+            .trim()
+            .toLowerCase();
+
+    // Never auto-submit POST/PUT/etc.
+    if (method !== 'get') {
+        return false;
+    }
+
+    // Never auto-submit forms requiring user-entered/sensitive data.
+    const unsafeInputs = form.find(
+        [
+            'input[type="password"]',
+            'input[type="file"]',
+            'input[autocomplete="one-time-code"]',
+            'input[autocomplete^="cc-"]',
+            'textarea',
+            'select',
+        ].join(','),
+    );
+
+    if (unsafeInputs.length > 0) {
+        return false;
+    }
+
+    let editableInputFound = false;
+
+    form.find('input').each((_, node) => {
+        const type =
+            ($(node).attr('type') ?? 'text')
+                .toLowerCase();
+
+        if (
+            type !== 'hidden'
+            && type !== 'submit'
+            && type !== 'button'
+        ) {
+            editableInputFound = true;
+        }
+    });
+
+    if (editableInputFound) {
+        return false;
+    }
+
+    const action =
+        form.attr('action')?.trim();
+
+    if (
+        action !== undefined
+        && action.length > 0
+        && currentUrl !== undefined
+    ) {
+        try {
+            const current =
+                new URL(currentUrl);
+
+            const resolved =
+                new URL(action, current);
+
+            if (
+                resolved.protocol !== 'http:'
+                && resolved.protocol !== 'https:'
+            ) {
+                return false;
+            }
+
+            // Automatic form continuation stays on the same origin.
+            if (resolved.origin !== current.origin) {
+                return false;
+            }
+        } catch {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function isSafeAction(
+    $: CheerioAPI,
+    element: Element,
+    currentUrl?: string,
+): boolean {
+    if (
+        isHidden($, element)
         || $(element).attr('disabled') !== undefined
         || $(element).attr('aria-disabled') === 'true'
-        || $(element).closest('form').length > 0) return false;
+    ) {
+        return false;
+    }
 
-    const text = `${$(element).text()} ${$(element).attr('aria-label') ?? ''} ${$(element).attr('title') ?? ''}`
-        .replace(/\s+/gu, ' ').trim();
-    if (UNSAFE_ACTION_LANGUAGE.test(text)) return false;
+    const text =
+        `${$(element).text()} `
+        + `${$(element).attr('value') ?? ''} `
+        + `${$(element).attr('aria-label') ?? ''} `
+        + `${$(element).attr('title') ?? ''}`;
 
-    const tag = element.name.toLowerCase();
+    const normalizedText =
+        text.replace(/\s+/gu, ' ').trim();
+
+    if (UNSAFE_ACTION_LANGUAGE.test(normalizedText)) {
+        return false;
+    }
+
+    const tag =
+        element.name.toLowerCase();
+
+    const insideForm =
+        $(element).closest('form').length > 0;
+
     if (tag === 'button') {
-        const type = $(element).attr('type')?.toLowerCase();
-        return type !== 'submit' && type !== 'reset';
+        const type =
+            ($(element).attr('type') ?? (
+                insideForm
+                    ? 'submit'
+                    : 'button'
+            )).toLowerCase();
+
+        if (type === 'reset') {
+            return false;
+        }
+
+        if (type === 'submit') {
+            return isSafeGetForm(
+                $,
+                element,
+                currentUrl,
+            );
+        }
+
+        return !insideForm
+            || type === 'button';
     }
-    if (tag === 'input') return $(element).attr('type')?.toLowerCase() === 'button';
+
+    if (tag === 'input') {
+        const type =
+            ($(element).attr('type') ?? '')
+                .toLowerCase();
+
+        if (type === 'submit') {
+            return isSafeGetForm(
+                $,
+                element,
+                currentUrl,
+            );
+        }
+
+        return type === 'button'
+            && !insideForm;
+    }
+
     if (tag === 'a') {
-        const href = $(element).attr('href')?.trim();
-        if (!href || href.startsWith('#')) return false;
+        const href =
+            $(element).attr('href')?.trim();
+
+        if (
+            !href
+            || href.startsWith('#')
+        ) {
+            return false;
+        }
+
         try {
-            const resolved = currentUrl ? new URL(href, currentUrl) : new URL(href);
-            return resolved.protocol === 'http:' || resolved.protocol === 'https:';
-        } catch { return false; }
+            const resolved =
+                currentUrl
+                    ? new URL(href, currentUrl)
+                    : new URL(href);
+
+            return resolved.protocol === 'http:'
+                || resolved.protocol === 'https:';
+        } catch {
+            return false;
+        }
     }
-    return $(element).attr('role')?.toLowerCase() === 'button';
+
+    return (
+        $(element).attr('role')?.toLowerCase()
+        === 'button'
+        && !insideForm
+    );
 }
 
 export class PageStateClassifier {
@@ -70,13 +248,90 @@ export class PageStateClassifier {
             ...this.challengeDetector.detect(envelope),
             ...this.httpStatusDetector.detect(envelope),
         ];
-        const records = await this.recordDiscovery.discover({ html, url: currentUrl });
-        const actions: SafePageAction[] = [];
+        /*
+ * Record evidence used for page-state classification must represent
+ * primary page content, not repeated navigation/footer chrome.
+ *
+ * Peripheral UI can legitimately contain repeated links, but that
+ * repetition must not make a small continuation/interstitial page
+ * look like a rich content page.
+ */
+const recordEvidenceRoot =
+    $('body').clone();
 
-        $('a[href], button, input[type="button"], [role="button"]').each((_, node) => {
-            if (!isTag(node) || !isSafeAction($, node, currentUrl)) return;
-            actions.push({ kind: 'ACTIVATE', elementPath: createElementPath(node), confidence: 0.92 });
-        });
+recordEvidenceRoot.find(
+    [
+        'nav',
+        'footer',
+        'aside',
+        '[role="navigation"]',
+        '[role="contentinfo"]',
+    ].join(','),
+).remove();
+
+const recordEvidenceHtml =
+    `<body>${recordEvidenceRoot.html() ?? ''}</body>`;
+
+const records =
+    await this.recordDiscovery.discover({
+        html:
+            recordEvidenceHtml,
+
+        url:
+            currentUrl,
+    });
+        const allSafeActions:
+    SafePageAction[] = [];
+
+const primaryActions:
+    SafePageAction[] = [];
+
+$(
+    'a[href], button, input[type="button"], input[type="submit"], [role="button"]',
+).each((_, node) => {
+    if (
+        !isTag(node)
+        || !isSafeAction(
+            $,
+            node,
+            currentUrl,
+        )
+    ) {
+        return;
+    }
+
+    const action:
+        SafePageAction = {
+            kind:
+                'ACTIVATE',
+
+            elementPath:
+                createElementPath(node),
+
+            confidence:
+                0.92,
+        };
+
+    allSafeActions.push(
+        action,
+    );
+
+    /*
+     * Navigation/footer controls are real controls,
+     * but they must not compete with the dominant
+     * central continuation action.
+     */
+    if (
+        !isPeripheralAction(
+            $,
+            node,
+        )
+    ) {
+        primaryActions.push(
+            action,
+        );
+    }
+});
 
         const evidenceRoot = $('body').clone();
         evidenceRoot.find('script, style, template, noscript, svg').remove();
@@ -89,15 +344,21 @@ export class PageStateClassifier {
             majorRegionCount: $('main, article, section, [role="main"]').length,
             structuralDiversity: tags.size,
             repeatedCollectionCount: records.collections.length,
-            actionableControlCount: actions.length,
+            actionableControlCount:
+    allSafeActions.length,
         };
         const signal = [...accessSignals].sort((a, b) => b.confidence - a.confidence)[0];
         if (signal?.reason === 'CAPTCHA') return { state: 'CAPTCHA', confidence: signal.confidence, safeActions: [], metrics };
         if (signal?.reason === 'LOGIN_REQUIRED') return { state: 'LOGIN_REQUIRED', confidence: signal.confidence, safeActions: [], metrics };
         if (signal?.reason === 'SECURITY_CHALLENGE') return { state: 'SECURITY_CHALLENGE', confidence: signal.confidence, safeActions: [], metrics };
-        if (signal?.reason === 'AUTH_REQUIRED' || signal?.reason === 'LOGIN_REQUIRED') {
-            return { state: 'LOGIN_REQUIRED', confidence: signal.confidence, safeActions: [], metrics };
-        }
+        if (signal?.reason === 'AUTH_REQUIRED') {
+    return {
+        state: 'LOGIN_REQUIRED',
+        confidence: signal.confidence,
+        safeActions: [],
+        metrics,
+    };
+}
         if (signal?.reason === 'FORBIDDEN' || signal?.reason === 'ACCOUNT_RESTRICTED'
             || signal?.reason === 'GEO_RESTRICTED' || signal?.reason === 'ROBOTS_RESTRICTED') {
             return { state: 'ACCESS_DENIED', confidence: signal.confidence, safeActions: [], metrics };
@@ -110,15 +371,36 @@ export class PageStateClassifier {
             return { state: 'OTHER_BLOCKED_STATE', confidence: 0.98, safeActions: [], metrics };
         }
 
-        if (meaningfulTextLength <= 600 && actions.length === 1
-            && SENSITIVE_PAGE_LANGUAGE.test(meaningfulText)) {
+        if (
+    meaningfulTextLength <= 600
+    && primaryActions.length === 1
+    && SENSITIVE_PAGE_LANGUAGE.test(
+        meaningfulText,
+    )
+) {
             return { state: 'OTHER_BLOCKED_STATE', confidence: 0.96, safeActions: [], metrics };
         }
 
-        if (meaningfulTextLength <= 600 && tags.size <= 16 && metrics.majorRegionCount <= 2
-            && metrics.repeatedCollectionCount === 0 && actions.length === 1) {
-            return { state: 'SOFT_INTERSTITIAL', confidence: 0.88, safeActions: actions, metrics };
-        }
+        if (
+    meaningfulTextLength <= 600
+    && tags.size <= 16
+    && metrics.majorRegionCount <= 2
+    && metrics.repeatedCollectionCount === 0
+    && primaryActions.length === 1
+) {
+    return {
+        state:
+            'SOFT_INTERSTITIAL',
+
+        confidence:
+            0.88,
+
+        safeActions:
+            primaryActions,
+
+        metrics,
+    };
+}
         return { state: 'NORMAL_CONTENT', confidence: 0.9, safeActions: [], metrics };
     }
 }
