@@ -281,6 +281,9 @@ let browserHandoffCancelButton =
 let browserHandoffInFlight =
     false;
 
+let pendingBrowserCheckUrl =
+    null;
+
 
 function ensurePreviewUi() {
 
@@ -1063,6 +1066,19 @@ async function previewNode(
                         JSON.stringify({
                             url:
                                 node.url,
+
+                            ...(
+                                activeBrowserHandoff
+                                    ?.evaluation
+                                    ?.decision
+                                    === 'ALLOW'
+                                    ? {
+                                        sessionId:
+                                            activeBrowserHandoff
+                                                .sessionId,
+                                    }
+                                    : {}
+                            ),
                         }),
                 },
             );
@@ -3240,6 +3256,39 @@ scrapePlanSummaryElement.textContent =
 }
 
 
+function getActiveAnalysisBrowserSessionId() {
+
+    const sessionId =
+        activeBrowserHandoff
+            ?.sessionId;
+
+
+    const decision =
+        activeBrowserHandoff
+            ?.evaluation
+            ?.decision;
+
+
+    return (
+        decision === 'ALLOW'
+        && typeof sessionId === 'string'
+        && sessionId.length > 0
+    )
+        ? sessionId
+        : undefined;
+}
+
+
+function getTargetAnalysisCacheKey(
+    url,
+) {
+
+    return (
+        `${getActiveAnalysisBrowserSessionId() ?? 'NO_SESSION'}::${url}`
+    );
+}
+
+
 async function readTargetAnalysisError(
     response,
 ) {
@@ -3299,7 +3348,9 @@ async function analyzeNode(
 
     const cachedResult =
         targetAnalysisCache.get(
-            node.url,
+            getTargetAnalysisCacheKey(
+                node.url,
+            ),
         );
 
 
@@ -3375,6 +3426,15 @@ async function analyzeNode(
                                     node.url,
                             },
 
+                            ...(
+                                getActiveAnalysisBrowserSessionId() === undefined
+                                    ? {}
+                                    : {
+                                        sessionId:
+                                            getActiveAnalysisBrowserSessionId(),
+                                    }
+                            ),
+
                             ...(developerDiagnosticsEnabled
                                 ? {
                                     debug:
@@ -3412,7 +3472,9 @@ async function analyzeNode(
 
 
         targetAnalysisCache.set(
-            node.url,
+            getTargetAnalysisCacheKey(
+                node.url,
+            ),
             result,
         );
 
@@ -4272,10 +4334,37 @@ function ensureBrowserHandoffUi() {
     `;
 
 
+    /**
+ * Mount the browser-action panel beside the visible
+ * Structure Tree instead of beside the original form.
+ *
+ * The production dashboard can move/reorganize the form,
+ * while treeElement always represents the visible
+ * Discovered Structure workspace.
+ */
+const browserHandoffHost =
+    treeElement.parentElement;
+
+
+if (
+    browserHandoffHost !== null
+) {
+
+    browserHandoffHost.insertBefore(
+        browserHandoffPanel,
+        treeElement,
+    );
+
+} else {
+
+    /**
+     * Defensive fallback for the basic demo layout.
+     */
     discoverForm.insertAdjacentElement(
         'afterend',
         browserHandoffPanel,
     );
+}
 
 
     browserHandoffState =
@@ -4303,6 +4392,30 @@ function ensureBrowserHandoffUi() {
         .addEventListener(
             'click',
             () => {
+
+                if (
+                    pendingBrowserCheckUrl
+                    !== null
+                    && activeBrowserHandoff
+                        === null
+                ) {
+
+                    const url =
+                        pendingBrowserCheckUrl;
+
+
+                    pendingBrowserCheckUrl =
+                        null;
+
+
+                    void startBrowserHandoff(
+                        url,
+                    );
+
+
+                    return;
+                }
+
 
                 void resumeBrowserHandoff();
             },
@@ -4402,6 +4515,9 @@ async function closeBrowserHandoff() {
     activeBrowserHandoff =
         null;
 
+    pendingBrowserCheckUrl =
+        null;
+
 
     if (
         browserHandoffPanel
@@ -4435,11 +4551,53 @@ async function closeBrowserHandoff() {
 }
 
 
+function showBrowserCheckRequired(
+    url,
+    message,
+) {
+
+    ensureBrowserHandoffUi();
+
+
+    activeBrowserHandoff =
+        null;
+
+    pendingBrowserCheckUrl =
+        url;
+
+
+    browserHandoffPanel.hidden =
+        false;
+
+
+    browserHandoffState.textContent =
+        'ACCESS CHECK';
+
+
+    browserHandoffMessage.textContent =
+        message
+        ?? 'The background browser was denied. Open an interactive browser only if you are permitted to access this page.';
+
+
+    browserHandoffResumeButton.hidden =
+        false;
+
+    browserHandoffResumeButton.textContent =
+        'Open Interactive Browser';
+
+    browserHandoffCancelButton.textContent =
+        'Cancel';
+}
+
+
 async function startBrowserHandoff(
     url,
 ) {
 
     ensureBrowserHandoffUi();
+
+    pendingBrowserCheckUrl =
+        null;
 
     setBrowserHandoffBusy(
         true,
@@ -4546,7 +4704,13 @@ async function startBrowserHandoff(
 
 
             discoveryStatus.textContent =
-                'Interactive browser reached usable content and the same session is preserved.';
+                'Interactive browser reached usable content. Continuing structure discovery in the same user-opened session...';
+
+
+            await discoverWebsite(
+                url,
+                result.sessionId,
+            );
 
 
             return;
@@ -4687,7 +4851,15 @@ async function resumeBrowserHandoff() {
 
 
             discoveryStatus.textContent =
-                'Verification complete. The same browser session is ready for structure discovery.';
+                'Verification complete. Continuing structure discovery in the same browser session...';
+
+
+            await discoverWebsite(
+                normalizeWebsiteInput(
+                    websiteInput.value,
+                ),
+                result.sessionId,
+            );
 
 
             return;
@@ -4726,7 +4898,19 @@ async function resumeBrowserHandoff() {
 
 async function discoverWebsite(
     url,
+    browserSessionId =
+        null,
 ) {
+
+    if (
+        browserSessionId === null
+        && activeBrowserHandoff
+            !== null
+    ) {
+
+        await closeBrowserHandoff();
+    }
+
 
     setDiscoveryLoading(
         true,
@@ -4758,6 +4942,15 @@ async function discoverWebsite(
                     body:
                         JSON.stringify({
                             url,
+
+                            ...(
+                                browserSessionId === null
+                                    ? {}
+                                    : {
+                                        sessionId:
+                                            browserSessionId,
+                                    }
+                            ),
                         }),
                 },
             );
@@ -4770,6 +4963,44 @@ async function discoverWebsite(
         if (
             !response.ok
         ) {
+
+            if (
+                result?.code
+                    === 'USER_BROWSER_CHECK_REQUIRED'
+                && result?.decision
+                    === 'USER_ACTION_REQUIRED'
+            ) {
+
+                structureTree =
+                    null;
+
+                selectedNodeIds.clear();
+                collapsedNodeIds.clear();
+                clearScrapeSubmissionStatus();
+
+                indexStructureTree();
+
+
+                websiteValue.textContent =
+                    'Browser check required';
+
+
+                discoveryStatus.textContent =
+                    'The background browser received HTTP 403. Open the interactive browser only if you are permitted to access this page.';
+
+
+                refresh();
+
+
+                showBrowserCheckRequired(
+                    url,
+                    result.error,
+                );
+
+
+                return;
+            }
+
 
             if (
                 result?.code

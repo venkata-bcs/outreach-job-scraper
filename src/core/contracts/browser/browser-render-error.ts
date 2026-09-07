@@ -26,6 +26,10 @@ extends Error {
         PageState
         | undefined;
 
+    readonly documentStatusCode:
+        number
+        | undefined;
+
 
     constructor(
         code:
@@ -43,6 +47,9 @@ extends Error {
 
                 pageState?:
                     PageState;
+
+                documentStatusCode?:
+                    number;
             },
     ) {
 
@@ -69,5 +76,9 @@ extends Error {
 
         this.pageState =
             options?.pageState;
+
+
+        this.documentStatusCode =
+            options?.documentStatusCode;
     }
 }

@@ -244,10 +244,81 @@ export class PageStateClassifier {
             headers: { 'content-type': 'text/html; charset=utf-8' },
             rawBody: html, bodyBytes, bodyTruncated: false, fetchDurationMs: 0,
         };
-        const accessSignals = [
-            ...this.challengeDetector.detect(envelope),
-            ...this.httpStatusDetector.detect(envelope),
-        ];
+        /**
+         * Challenge detection for a rendered browser page must distinguish
+         * between ACTIVE/VISIBLE challenge evidence and dormant implementation
+         * code bundled into an otherwise normal page.
+         *
+         * Many production sites preload CAPTCHA/security libraries even when
+         * no challenge is being shown. Treating raw <script> text as decisive
+         * CAPTCHA evidence creates false positives and blocks valid content.
+         *
+         * Keep both views:
+         * - rawChallengeSignals: useful only as supporting evidence
+         * - visibleChallengeSignals: primary evidence for rendered page state
+         */
+        const rawChallengeSignals =
+            this.challengeDetector.detect(
+                envelope,
+            );
+
+        const visibleChallengeRoot =
+            $('body').clone();
+
+        visibleChallengeRoot.find(
+            'script, style, template, noscript, svg',
+        ).remove();
+
+        visibleChallengeRoot.find(
+            '[hidden], [aria-hidden="true"]',
+        ).remove();
+
+        visibleChallengeRoot.find('*').each(
+            (_, node) => {
+                if (!isTag(node)) {
+                    return;
+                }
+
+                const style =
+                    $(node)
+                        .attr('style')
+                        ?.toLowerCase()
+                    ?? '';
+
+                if (
+                    /(?:display\s*:\s*none|visibility\s*:\s*hidden)/u
+                        .test(style)
+                ) {
+                    $(node).remove();
+                }
+            },
+        );
+
+        const visibleChallengeHtml =
+            `<body>${visibleChallengeRoot.html() ?? ''}</body>`;
+
+        const visibleChallengeEnvelope = {
+            ...envelope,
+
+            rawBody:
+                visibleChallengeHtml,
+
+            bodyBytes:
+                Buffer.byteLength(
+                    visibleChallengeHtml,
+                    'utf8',
+                ),
+        };
+
+        const visibleChallengeSignals =
+            this.challengeDetector.detect(
+                visibleChallengeEnvelope,
+            );
+
+        const httpStatusSignals =
+            this.httpStatusDetector.detect(
+                envelope,
+            );
         /*
  * Record evidence used for page-state classification must represent
  * primary page content, not repeated navigation/footer chrome.
@@ -347,7 +418,49 @@ $(
             actionableControlCount:
     allSafeActions.length,
         };
-        const signal = [...accessSignals].sort((a, b) => b.confidence - a.confidence)[0];
+        /**
+         * Raw implementation markers are only allowed to become decisive
+         * challenge evidence when the rendered surface itself also looks like
+         * a challenge/interstitial.
+         *
+         * This preserves real script-driven CAPTCHA/security pages while
+         * preventing rich normal pages with dormant CAPTCHA libraries from
+         * being mislabeled.
+         */
+        const challengeLikeSurface =
+            metrics.repeatedCollectionCount === 0
+            && metrics.majorRegionCount <= 2
+            && metrics.actionableControlCount <= 8
+            && (
+                meaningfulTextLength <= 1_600
+                || metrics.structuralDiversity <= 18
+            );
+
+        const contextualRawChallengeSignals =
+            challengeLikeSurface
+                ? rawChallengeSignals.filter(
+                    signal =>
+                        (
+                            signal.reason === 'CAPTCHA'
+                            || signal.reason === 'SECURITY_CHALLENGE'
+                        )
+                        && signal.confidence >= 0.95,
+                )
+                : [];
+
+        const accessSignals = [
+            ...visibleChallengeSignals,
+            ...contextualRawChallengeSignals,
+            ...httpStatusSignals,
+        ];
+
+        const signal =
+            [...accessSignals]
+                .sort(
+                    (a, b) =>
+                        b.confidence
+                        - a.confidence,
+                )[0];
         if (signal?.reason === 'CAPTCHA') return { state: 'CAPTCHA', confidence: signal.confidence, safeActions: [], metrics };
         if (signal?.reason === 'LOGIN_REQUIRED') return { state: 'LOGIN_REQUIRED', confidence: signal.confidence, safeActions: [], metrics };
         if (signal?.reason === 'SECURITY_CHALLENGE') return { state: 'SECURITY_CHALLENGE', confidence: signal.confidence, safeActions: [], metrics };

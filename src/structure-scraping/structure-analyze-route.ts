@@ -187,6 +187,18 @@ export function parseStructureAnalyzeRequest(
                 target.url,
             ),
 
+        ...(
+            rawBody.sessionId === undefined
+                ? {}
+                : {
+                    browserSessionId:
+                        requireString(
+                            rawBody.sessionId,
+                            'sessionId must be a non-empty string when provided.',
+                        ),
+                }
+        ),
+
         ...(rawBody.debug === true
             ? {
                 debug:

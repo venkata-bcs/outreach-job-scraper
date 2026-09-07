@@ -22,6 +22,9 @@ const MAX_REQUEST_BODY_BYTES =
 type PreviewRequestBody = {
     url?:
         unknown;
+
+    sessionId?:
+        unknown;
 };
 
 
@@ -244,9 +247,59 @@ export async function tryHandleStructurePreviewRequest(
         }
 
 
+        let sessionId:
+            string
+            | undefined;
+
+
+        if (
+            body.sessionId
+            !== undefined
+        ) {
+
+            if (
+                typeof body.sessionId
+                    !== 'string'
+                || body.sessionId.trim()
+                    .length
+                    === 0
+                || body.sessionId.length
+                    > 256
+            ) {
+
+                sendJson(
+                    response,
+                    400,
+                    {
+                        error:
+                            'sessionId must be a non-empty string when provided.',
+                    },
+                );
+
+
+                return true;
+            }
+
+
+            sessionId =
+                body.sessionId.trim();
+        }
+
+
         const screenshot =
             await previewService.capture(
                 body.url,
+                {
+                    ...(
+                        sessionId
+                            === undefined
+                            ? {}
+                            : {
+                                browserSessionId:
+                                    sessionId,
+                            }
+                    ),
+                },
             );
 
 

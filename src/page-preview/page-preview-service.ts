@@ -24,6 +24,18 @@ export type PagePreviewErrorCode =
     | 'SCREENSHOT_UNAVAILABLE';
 
 
+export type PagePreviewCaptureOptions = {
+    /**
+     * Optional retained interactive browser session.
+     *
+     * This does not bypass a denied page. It only lets preview reuse
+     * a browser session the user explicitly opened and confirmed.
+     */
+    browserSessionId?:
+        string;
+};
+
+
 export class PagePreviewError extends Error {
     constructor(
         readonly code: PagePreviewErrorCode,
@@ -49,14 +61,45 @@ export class PagePreviewService {
     ) {}
 
 
-    async capture(inputUrl: string): Promise<Buffer> {
-        const url = this.normalizeUrl(inputUrl);
-        const cached = this.cache.get(url);
+    async capture(
+        inputUrl:
+            string,
+
+        options:
+            PagePreviewCaptureOptions = {},
+    ): Promise<Buffer> {
+
+        const url =
+            this.normalizeUrl(
+                inputUrl,
+            );
+
+        const cacheKey =
+            (
+                options.browserSessionId
+                ?? 'standalone'
+            )
+            + '\n'
+            + url;
+
+        const cached =
+            this.cache.get(
+                cacheKey,
+            );
 
         if (cached !== undefined) {
-            this.cache.delete(url);
-            this.cache.set(url, cached);
-            return Buffer.from(cached);
+            this.cache.delete(
+                cacheKey,
+            );
+
+            this.cache.set(
+                cacheKey,
+                cached,
+            );
+
+            return Buffer.from(
+                cached,
+            );
         }
 
         let rendered;
@@ -75,6 +118,21 @@ export class PagePreviewService {
                     animations: 'disabled',
                     caret: 'hide',
                 },
+
+                ...(
+                    options.browserSessionId
+                        === undefined
+                        ? {}
+                        : {
+                            browserSession: {
+                                sessionId:
+                                    options.browserSessionId,
+
+                                navigation:
+                                    'NAVIGATE',
+                            },
+                        }
+                ),
             });
         } catch (error) {
             if (
@@ -101,8 +159,14 @@ export class PagePreviewService {
         }
 
         const screenshot = Buffer.from(rendered.screenshot);
-        this.storeCache(url, screenshot);
-        return Buffer.from(screenshot);
+        this.storeCache(
+            cacheKey,
+            screenshot,
+        );
+
+        return Buffer.from(
+            screenshot,
+        );
     }
 
 

@@ -3,6 +3,10 @@ import type {
 } from '../core/contracts/browser/browser-renderer.js';
 
 import type {
+    BrowserSessionManager,
+} from '../browser-session/browser-session-manager.js';
+
+import type {
     RenderedPage,
 } from '../core/contracts/browser/rendered-page.js';
 
@@ -79,6 +83,15 @@ export type TargetAnalysisInput = {
         string;
 
     url:
+        string;
+
+    /**
+     * Optional retained interactive browser session.
+     *
+     * When present, target analysis MUST reuse that exact BrowserContext.
+     * The service never creates a second interactive session.
+     */
+    browserSessionId?:
         string;
 
     /**
@@ -347,6 +360,14 @@ export type TargetAnalysisOptions = {
 
     semanticInterpreter?:
         FieldSemanticInterpreter;
+
+    /**
+     * Optional session owner used only to determine whether the retained page
+     * is already on the requested URL. The renderer remains responsible for
+     * rendering; BrowserSessionManager remains responsible for lifecycle.
+     */
+    browserSessionManager?:
+        BrowserSessionManager;
 };
 
 
@@ -408,6 +429,10 @@ export class TargetAnalysisService {
         FieldSemanticInterpreter;
 
 
+    private readonly browserSessionManager?:
+        BrowserSessionManager;
+
+
     constructor(
         private readonly renderer:
             BrowserRenderer,
@@ -454,6 +479,10 @@ export class TargetAnalysisService {
             options.semanticInterpreter;
 
 
+        this.browserSessionManager =
+            options.browserSessionManager;
+
+
         if (
             !Number.isFinite(
                 this.settleTimeMs,
@@ -477,6 +506,12 @@ export class TargetAnalysisService {
             Date.now();
 
 
+        const browserSession =
+            await this.resolveBrowserSession(
+                input,
+            );
+
+
         const rendered =
             await this.renderer
                 .render(
@@ -487,6 +522,14 @@ export class TargetAnalysisService {
 
                         requireNormalContent:
                             true,
+
+                        ...(
+                            browserSession === undefined
+                                ? {}
+                                : {
+                                    browserSession,
+                                }
+                        ),
                     },
                 );
 
@@ -632,6 +675,118 @@ export class TargetAnalysisService {
             suggestions:
                 enrichedSuggestions,
         };
+    }
+
+
+    private async resolveBrowserSession(
+        input:
+            TargetAnalysisInput,
+    ): Promise<
+        | {
+            sessionId:
+                string;
+
+            navigation:
+                'CURRENT_PAGE'
+                | 'NAVIGATE';
+        }
+        | undefined
+    > {
+
+        const sessionId =
+            input.browserSessionId
+                ?.trim();
+
+
+        if (
+            sessionId === undefined
+            || sessionId.length === 0
+        ) {
+
+            return undefined;
+        }
+
+
+        if (
+            this.browserSessionManager
+            === undefined
+        ) {
+
+            throw new Error(
+                'Target analysis received a browser session but no BrowserSessionManager is configured.',
+            );
+        }
+
+
+        const resources =
+            await this.browserSessionManager
+                .acquire(
+                    sessionId,
+                );
+
+
+        const currentUrl =
+            resources.page.url();
+
+
+        return {
+            sessionId,
+
+            /**
+             * If the exact selected page is already open, inspect it without
+             * refreshing. Otherwise navigate INSIDE the same BrowserContext.
+             */
+            navigation:
+                this.urlsEquivalent(
+                    currentUrl,
+                    input.url,
+                )
+                    ? 'CURRENT_PAGE'
+                    : 'NAVIGATE',
+        };
+    }
+
+
+    private urlsEquivalent(
+        left:
+            string,
+
+        right:
+            string,
+    ): boolean {
+
+        try {
+
+            const a =
+                new URL(
+                    left,
+                );
+
+            const b =
+                new URL(
+                    right,
+                );
+
+
+            a.hash =
+                '';
+
+            b.hash =
+                '';
+
+
+            return (
+                a.href
+                === b.href
+            );
+
+        } catch {
+
+            return (
+                left
+                === right
+            );
+        }
     }
 
 

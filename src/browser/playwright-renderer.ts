@@ -579,6 +579,9 @@ implements BrowserRenderer {
                     {
                         pageState:
                             finalPageState.state,
+
+                        documentStatusCode:
+                            documentStatusCode,
                     },
                 );
             }

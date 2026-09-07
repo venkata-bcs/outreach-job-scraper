@@ -34,6 +34,10 @@ import {
 } from '../../src/browser-session/browser-session-handoff-service.js';
 
 import {
+    BrowserSessionRenderer,
+} from '../../src/browser-session/browser-session-renderer.js';
+
+import {
     tryHandleBrowserSessionRequest,
 } from '../../src/browser-session/browser-session-route.js';
 
@@ -101,28 +105,30 @@ const CURRENT_DIRECTORY =
 
 
 /**
- * One shared preview service.
- *
- * It keeps one headless Chromium instance available
- * and maintains the small bounded screenshot cache.
- */
-const pagePreviewService =
-    new PagePreviewService();
-
-
-/**
  * Shared user-visible browser-session owner.
  *
- * Headful is intentional:
- * CAPTCHA/login/security states require the user to act manually.
- *
- * No challenge is solved or submitted by Agentic Loop.
+ * Headful is intentional and user-controlled:
+ * a denied background request is never silently retried in another
+ * browser mode. The user must explicitly open the interactive browser.
  */
 const browserSessionManager =
     new BrowserSessionManager({
         headless:
             false,
     });
+
+
+/**
+ * Preview can optionally reuse an explicitly opened interactive session.
+ * Without a session id, it preserves the normal standalone behavior.
+ */
+const pagePreviewService =
+    new PagePreviewService(
+        new PlaywrightRenderer({
+            sessionManager:
+                browserSessionManager,
+        }),
+    );
 
 
 const browserSessionHandoffService =
@@ -235,10 +241,16 @@ const semanticFieldInterpreter =
 
     const targetAnalysisService =
         new TargetAnalysisService(
-            new PlaywrightRenderer(),
+            new PlaywrightRenderer({
+                sessionManager:
+                    browserSessionManager,
+            }),
             {
                 semanticInterpreter:
                     semanticFieldInterpreter,
+
+                browserSessionManager:
+                    browserSessionManager,
             },
         );
 
@@ -460,6 +472,9 @@ const structureScrapeSubmissionPort:
 type DiscoveryRequest = {
 
     url?:
+        unknown;
+
+    sessionId?:
         unknown;
 };
 
@@ -725,6 +740,37 @@ async function handleDiscovery(
             );
 
 
+        let sessionId:
+            string
+            | undefined;
+
+
+        if (
+            body.sessionId
+            !== undefined
+        ) {
+
+            if (
+                typeof body.sessionId
+                    !== 'string'
+                || body.sessionId.trim()
+                    .length
+                    === 0
+                || body.sessionId.length
+                    > 256
+            ) {
+
+                throw new Error(
+                    'sessionId must be a non-empty string when provided.',
+                );
+            }
+
+
+            sessionId =
+                body.sessionId.trim();
+        }
+
+
         /**
          * Real Agentic Loop implementation.
          *
@@ -732,8 +778,31 @@ async function handleDiscovery(
          * No static tree.
          * No site-specific rules.
          */
+        const baseRenderer =
+            sessionId === undefined
+                ? new PlaywrightRenderer()
+                : new PlaywrightRenderer({
+                    sessionManager:
+                        browserSessionManager,
+                });
+
+
         const renderer =
-            new PlaywrightRenderer();
+            sessionId === undefined
+                ? baseRenderer
+                : new BrowserSessionRenderer(
+                    baseRenderer,
+                    {
+                        sessionId,
+
+                        /**
+                         * The interactive browser already navigated to the
+                         * requested page. Inspect that exact page first.
+                         */
+                        firstNavigation:
+                            'CURRENT_PAGE',
+                    },
+                );
 
 
         const discoverer =
@@ -782,8 +851,21 @@ async function handleDiscovery(
                     === 'LOGIN_REQUIRED'
                 || error.pageState
                     === 'SECURITY_CHALLENGE'
+                || (
+                    error.pageState
+                        === 'ACCESS_DENIED'
+                    && error.documentStatusCode
+                        === 403
+                )
             )
         ) {
+
+            const isForbiddenBrowserCheck =
+                error.pageState
+                    === 'ACCESS_DENIED'
+                && error.documentStatusCode
+                    === 403;
+
 
             const action =
                 error.pageState
@@ -798,21 +880,41 @@ async function handleDiscovery(
             sendJson(
                 response,
                 409,
-                {
-                    error:
-                        'Manual browser action is required before structure discovery can continue.',
+                isForbiddenBrowserCheck
+                    ? {
+                        error:
+                            'The background browser received HTTP 403. You may open an interactive browser to check the page manually if you are permitted to access it.',
 
-                    code:
-                        'USER_ACTION_REQUIRED',
+                        code:
+                            'USER_BROWSER_CHECK_REQUIRED',
 
-                    decision:
-                        'USER_ACTION_REQUIRED',
+                        decision:
+                            'USER_ACTION_REQUIRED',
 
-                    pageState:
-                        error.pageState,
+                        pageState:
+                            error.pageState,
 
-                    action,
-                },
+                        documentStatusCode:
+                            error.documentStatusCode,
+
+                        action:
+                            'MANUAL_INTERVENTION',
+                    }
+                    : {
+                        error:
+                            'Manual browser action is required before structure discovery can continue.',
+
+                        code:
+                            'USER_ACTION_REQUIRED',
+
+                        decision:
+                            'USER_ACTION_REQUIRED',
+
+                        pageState:
+                            error.pageState,
+
+                        action,
+                    },
             );
 
 
