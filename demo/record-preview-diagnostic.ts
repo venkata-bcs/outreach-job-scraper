@@ -306,7 +306,7 @@ async function main() {
     console.log(
         '==========================================\n',
     );
-
+   
 
     console.log(
         `URL: ${inputUrl}`,
@@ -319,6 +319,9 @@ async function main() {
             {
                 settleTimeMs:
                     1_000,
+
+                headless:
+                    false,
             },
         );
 

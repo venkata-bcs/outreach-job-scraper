@@ -81,6 +81,17 @@ import {
 
 
 import {
+    configureObjectiveRuntime,
+    tryHandleObjectiveRequest,
+} from './objective-api.js';
+
+
+import {
+    ObjectiveRunner,
+} from './objective-runner.js';
+
+
+import {
     loadEnvFile,
 } from 'node:process';
 
@@ -115,6 +126,9 @@ const browserSessionManager =
     new BrowserSessionManager({
         headless:
             false,
+
+        ttlMs:
+            60 * 60 * 1_000,
     });
 
 
@@ -128,6 +142,8 @@ const pagePreviewService =
             sessionManager:
                 browserSessionManager,
         }),
+
+        browserSessionManager,
     );
 
 
@@ -253,6 +269,45 @@ const semanticFieldInterpreter =
                     browserSessionManager,
             },
         );
+
+/**
+ * ------------------------------------------------
+ * Deterministic Objective Runtime
+ * ------------------------------------------------
+ *
+ * Run Objective deliberately uses a separate TargetAnalysisService
+ * without a semantic interpreter, so objective execution does not
+ * call OpenRouter. It checks the supplied URL first, then performs
+ * bounded relevance discovery only when the direct page is weak.
+ */
+const objectiveTargetAnalysisService =
+    new TargetAnalysisService(
+        new PlaywrightRenderer({
+            sessionManager:
+                browserSessionManager,
+        }),
+        {
+            browserSessionManager:
+                browserSessionManager,
+        },
+    );
+
+
+const objectiveRunner =
+    new ObjectiveRunner({
+        analysisService:
+            objectiveTargetAnalysisService,
+    });
+
+
+configureObjectiveRuntime({
+    runObjective:
+        objective =>
+            objectiveRunner.run(
+                objective,
+            ),
+});
+
 
 /**
  * ------------------------------------------------
@@ -958,6 +1013,16 @@ const server =
                     );
 
 
+                if (
+                    await tryHandleObjectiveRequest(
+                        request,
+                        response,
+                    )
+                ) {
+                    return;
+                }
+
+
                 /**
                  * -----------------------------------------
                  * Interactive browser-session API
@@ -1084,18 +1149,30 @@ const server =
                     request.method === 'GET'
                     && (
                         requestUrl.pathname === '/'
-                        || requestUrl.pathname
-                            === '/index.html'
+                        || requestUrl.pathname === '/index.html'
                     )
                 ) {
+                    await serveStaticFile(
+                        response,
+                        'home.html',
+                        'text/html; charset=utf-8',
+                    );
+                    return;
+                }
 
+                if (
+                    request.method === 'GET'
+                    && (
+                        requestUrl.pathname === '/app'
+                        || requestUrl.pathname === '/app/'
+                        || requestUrl.pathname === '/app/index.html'
+                    )
+                ) {
                     await serveStaticFile(
                         response,
                         'index.html',
                         'text/html; charset=utf-8',
                     );
-
-
                     return;
                 }
 
@@ -1154,6 +1231,90 @@ const server =
                                 '/exact-ui.js',
                                 {
                                     filename: 'exact-ui.js',
+                                    contentType: 'text/javascript; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/activity-ui.css',
+                                {
+                                    filename: 'activity-ui.css',
+                                    contentType: 'text/css; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/activity-ui.js',
+                                {
+                                    filename: 'activity-ui.js',
+                                    contentType: 'text/javascript; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/workspace-shell.css',
+                                {
+                                    filename: 'workspace-shell.css',
+                                    contentType: 'text/css; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/workspace-shell.js',
+                                {
+                                    filename: 'workspace-shell.js',
+                                    contentType: 'text/javascript; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/discover-flow.css',
+                                {
+                                    filename: 'discover-flow.css',
+                                    contentType: 'text/css; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/discover-flow.js',
+                                {
+                                    filename: 'discover-flow.js',
+                                    contentType: 'text/javascript; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/discover-url-bar.css',
+                                {
+                                    filename: 'discover-url-bar.css',
+                                    contentType: 'text/css; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/discover-url-bar.js',
+                                {
+                                    filename: 'discover-url-bar.js',
+                                    contentType: 'text/javascript; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/discover-flow-v2.css',
+                                {
+                                    filename: 'discover-flow-v2.css',
+                                    contentType: 'text/css; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/discover-flow-v2.js',
+                                {
+                                    filename: 'discover-flow-v2.js',
+                                    contentType: 'text/javascript; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/workspace-router.css',
+                                {
+                                    filename: 'workspace-router.css',
+                                    contentType: 'text/css; charset=utf-8',
+                                },
+                            ],
+                            [
+                                '/workspace-router.js',
+                                {
+                                    filename: 'workspace-router.js',
                                     contentType: 'text/javascript; charset=utf-8',
                                 },
                             ],

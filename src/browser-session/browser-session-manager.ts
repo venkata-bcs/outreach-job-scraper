@@ -57,6 +57,8 @@ type ManagedBrowserSession = {
  * and the application can later resume with the SAME session.
  */
 export class BrowserSessionManager {
+    private readonly contextOptions: BrowserSessionManagerOptions['contextOptions'];
+    private readonly launchArgs: string[];
 
     private readonly sessions =
         new Map<
@@ -79,6 +81,8 @@ export class BrowserSessionManager {
         options:
             BrowserSessionManagerOptions = {},
     ) {
+        this.contextOptions = options.contextOptions;
+        this.launchArgs = options.launchArgs ?? [];
 
         this.ttlMs =
             options.ttlMs
@@ -130,11 +134,28 @@ export class BrowserSessionManager {
                 await chromium.launch({
                     headless:
                         this.headless,
+
+                    ...(
+                        this.headless
+                            ? (this.launchArgs.length ? { args: this.launchArgs } : {})
+                            : {
+                                /**
+                                 * Keep the explicitly opened interactive
+                                 * Chromium out of the user's way while the
+                                 * application checks the page.
+                                 */
+                                args: [
+                                    ...this.launchArgs,
+                                    '--window-position=-32000,-32000',
+                                    '--window-size=320,240',
+                                ],
+                            }
+                    ),
                 });
 
 
             context =
-                await browser.newContext();
+                await (this.contextOptions ? browser.newContext(this.contextOptions) : browser.newContext());
 
 
             const page =
@@ -179,6 +200,15 @@ export class BrowserSessionManager {
             this.sessions.set(
                 sessionId,
                 session,
+            );
+
+
+            /**
+             * Reinforce the minimized state through Chromium CDP after the
+             * real page exists. This is presentation-only and non-fatal.
+             */
+            await this.minimizeWindow(
+                sessionId,
             );
 
 
@@ -286,7 +316,7 @@ export class BrowserSessionManager {
 
 
         if (
-            Date.now()
+            !session.info.held && Date.now()
             >= session.info.expiresAt
         ) {
 
@@ -311,10 +341,13 @@ export class BrowserSessionManager {
         }
 
 
-        if (
-            !session.browser.isConnected()
-            || session.page.isClosed()
-        ) {
+        // OAuth/login may finish in another tab and close the original tab.
+        // Keep the authorized context if it still has a live page.
+        if (session.page.isClosed()) {
+            const remaining = session.context.pages().filter(page => !page.isClosed());
+            if (remaining.length) session.page = remaining[remaining.length - 1]!;
+        }
+        if (!session.browser.isConnected() || session.page.isClosed()) {
 
             session.info = {
                 ...session.info,
@@ -352,6 +385,59 @@ export class BrowserSessionManager {
             page:
                 session.page,
         };
+    }
+
+
+    async minimizeWindow(
+        sessionId:
+            string,
+    ): Promise<boolean> {
+
+        const session =
+            await this.requireUsableSession(
+                sessionId,
+            );
+
+
+        return this.setWindowPresentation(
+            session,
+            'MINIMIZED',
+        );
+    }
+
+    /** Keep a manual handoff alive; release starts a fresh idle lifetime. */
+    async retain(sessionId: string, held = true): Promise<BrowserSessionInfo> {
+        await this.acquire(sessionId);
+        const session = this.sessions.get(sessionId)!;
+        session.info = { ...session.info, held, expiresAt: Date.now() + this.ttlMs };
+        return this.cloneInfo(session.info);
+    }
+
+    /** Adopt a completed login tab without replacing its browser/context. */
+    async adoptPage(sessionId: string, page: Page): Promise<void> {
+        const resources = await this.acquire(sessionId);
+        if (page.isClosed() || page.context() !== resources.context) {
+            throw new BrowserSessionError('SESSION_CLOSED', 'Page is not in the retained browser context.');
+        }
+        this.sessions.get(sessionId)!.page = page;
+    }
+
+
+    async restoreWindow(
+        sessionId:
+            string,
+    ): Promise<boolean> {
+
+        const session =
+            await this.requireUsableSession(
+                sessionId,
+            );
+
+
+        return this.setWindowPresentation(
+            session,
+            'NORMAL',
+        );
     }
 
 
@@ -493,7 +579,7 @@ export class BrowserSessionManager {
                             session,
                         ],
                     ) =>
-                        now
+                        !session.info.held && now
                         >= session.info.expiresAt,
                 );
 
@@ -522,6 +608,188 @@ export class BrowserSessionManager {
 
 
         return expired.length;
+    }
+
+
+    private async requireUsableSession(
+        sessionId:
+            string,
+    ): Promise<ManagedBrowserSession> {
+
+        await this.acquire(
+            sessionId,
+        );
+
+
+        const session =
+            this.sessions.get(
+                sessionId,
+            );
+
+
+        if (
+            session === undefined
+        ) {
+
+            throw new BrowserSessionError(
+                'SESSION_NOT_FOUND',
+                'Browser session was not found.',
+            );
+        }
+
+
+        return session;
+    }
+
+
+    private async setWindowPresentation(
+        session:
+            ManagedBrowserSession,
+
+        mode:
+            'MINIMIZED'
+            | 'NORMAL',
+    ): Promise<boolean> {
+
+        if (
+            session.info.headless
+        ) {
+
+            return false;
+        }
+
+
+        let cdp:
+            Awaited<
+                ReturnType<
+                    BrowserContext['newCDPSession']
+                >
+            >
+            | undefined;
+
+
+        try {
+
+            cdp =
+                await session.context
+                    .newCDPSession(
+                        session.page,
+                    );
+
+
+            const {
+                windowId,
+            } =
+                await cdp.send(
+                    'Browser.getWindowForTarget',
+                );
+
+
+            if (
+                mode === 'MINIMIZED'
+            ) {
+
+                await cdp.send(
+                    'Browser.setWindowBounds',
+                    {
+                        windowId,
+
+                        bounds: {
+                            windowState:
+                                'normal',
+                        },
+                    },
+                );
+
+
+                await cdp.send(
+                    'Browser.setWindowBounds',
+                    {
+                        windowId,
+
+                        bounds: {
+                            left:
+                                -32_000,
+
+                            top:
+                                -32_000,
+
+                            width:
+                                320,
+
+                            height:
+                                240,
+                        },
+                    },
+                );
+
+
+                return true;
+            }
+
+
+            await cdp.send(
+                'Browser.setWindowBounds',
+                {
+                    windowId,
+
+                    bounds: {
+                        windowState:
+                            'normal',
+                    },
+                },
+            );
+
+
+            await cdp.send(
+                'Browser.setWindowBounds',
+                {
+                    windowId,
+
+                    bounds: {
+                        left:
+                            80,
+
+                        top:
+                            80,
+
+                        width:
+                            1_200,
+
+                        height:
+                            800,
+                    },
+                },
+            );
+
+
+            await session.page
+                .bringToFront();
+
+
+            return true;
+
+        } catch {
+
+            /**
+             * Window presentation must never break scraping/session reuse.
+             */
+            return false;
+
+        } finally {
+
+            if (
+                cdp !== undefined
+            ) {
+
+                await cdp.detach()
+                    .catch(
+                        () => {
+                            // Best-effort only.
+                        },
+                    );
+            }
+        }
     }
 
 

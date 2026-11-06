@@ -26,6 +26,11 @@ import {
 } from './network-evidence-collector.js';
 
 import {
+    getBrowserNavigationErrorCode,
+    isRetryableBrowserNavigationError,
+} from './navigation-retry-policy.js';
+
+import {
     PageStateClassifier,
 } from '../page-state/page-state-classifier.js';
 
@@ -50,6 +55,20 @@ const DEFAULT_WAIT_UNTIL =
 
 const MAX_SOFT_CONTINUATION_ACTIONS =
     2;
+
+
+/**
+ * Browser navigation recovery is intentionally small and bounded.
+ *
+ * Total possible attempts:
+ *     1 initial + 2 retries = 3
+ */
+const MAX_NAVIGATION_RETRIES =
+    2;
+
+
+const NAVIGATION_RETRY_BASE_DELAY_MS =
+    250;
 
 
 export type PlaywrightRendererOptions = {
@@ -359,19 +378,148 @@ implements BrowserRenderer {
                 === 'NAVIGATE'
             ) {
 
-                await page.goto(
-                    url,
-                    {
-                        timeout:
-                            timeoutMs,
+                /**
+                 * A page can be perfectly valid while the browser transport
+                 * temporarily fails during navigation.
+                 *
+                 * Example failure classes:
+                 *
+                 *     HTTP/2 stream/protocol interruption
+                 *     connection reset/closed
+                 *     empty response
+                 *     temporary network transition
+                 *
+                 * Retry ONLY those structurally classified transient errors.
+                 *
+                 * We do NOT retry:
+                 *
+                 *     access-denied pages
+                 *     CAPTCHA/login challenges
+                 *     certificate failures
+                 *     invalid URLs
+                 *     DNS/name errors
+                 *     arbitrary browser errors
+                 *     Playwright timeout errors
+                 */
+                for (
+                    let navigationAttempt =
+                        0;
 
-                        waitUntil,
-                    },
-                );
+                    navigationAttempt
+                        <= MAX_NAVIGATION_RETRIES;
+
+                    navigationAttempt +=
+                        1
+                ) {
+
+                    try {
+
+                        await page.goto(
+                            url,
+                            {
+                                timeout:
+                                    timeoutMs,
+
+                                waitUntil,
+                            },
+                        );
 
 
-                navigationCompleted =
-                    true;
+                        navigationCompleted =
+                            true;
+
+
+                        break;
+
+                    } catch (
+                        navigationError
+                    ) {
+
+                        const retryable =
+                            !(
+                                navigationError
+                                instanceof playwrightErrors.TimeoutError
+                            )
+                            && isRetryableBrowserNavigationError(
+                                navigationError,
+                            );
+
+
+                        const retriesRemaining =
+                            navigationAttempt
+                            < MAX_NAVIGATION_RETRIES;
+
+
+                        if (
+                            !retryable
+                            || !retriesRemaining
+                        ) {
+
+                            throw navigationError;
+                        }
+
+
+                        const errorCode =
+                            getBrowserNavigationErrorCode(
+                                navigationError,
+                            )
+                            ?? 'UNKNOWN_TRANSIENT_ERROR';
+
+
+                        const retryNumber =
+                            navigationAttempt
+                            + 1;
+
+
+                        console.warn(
+                            '[Navigation Retry] '
+                            + `Transient browser transport failure ${errorCode}. `
+                            + `Retry ${retryNumber}/${MAX_NAVIGATION_RETRIES}.`,
+                        );
+
+
+                        /**
+                         * Do not allow partial evidence from the failed
+                         * navigation attempt to contaminate the successful
+                         * navigation attempt.
+                         */
+                        networkCollector.stop();
+
+
+                        await networkCollector
+                            .drain();
+
+
+                        networkCollector =
+                            new NetworkEvidenceCollector(
+                                options.network,
+                            );
+
+
+                        networkCollector.attach(
+                            page,
+                        );
+
+
+                        /**
+                         * A failed partial navigation may have emitted a
+                         * document response. Reset status before retry so
+                         * final evidence belongs to the successful attempt.
+                         */
+                        documentStatusCode =
+                            200;
+
+
+                        const retryDelayMs =
+                            NAVIGATION_RETRY_BASE_DELAY_MS
+                            * retryNumber;
+
+
+                        await page.waitForTimeout(
+                            retryDelayMs,
+                        );
+                    }
+                }
             }
 
 

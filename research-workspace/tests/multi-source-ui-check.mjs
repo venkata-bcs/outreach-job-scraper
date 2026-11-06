@@ -1,0 +1,23 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { get } from 'node:http';
+const readJson=url=>new Promise((resolve,reject)=>{get(url,res=>{let body='';res.setEncoding('utf8');res.on('data',chunk=>body+=chunk);res.on('end',()=>{try{assert.equal(res.statusCode,200);resolve(JSON.parse(body));}catch(error){reject(error);}});}).on('error',reject);});
+const root=process.env.RESEARCH_BASE_URL??'http://127.0.0.1:4190',id=process.env.RESEARCH_JOB_ID;
+assert.ok(id,'Set RESEARCH_JOB_ID to the new real Outbox run');let job;
+for(let attempt=0;attempt<600;attempt++){job=await readJson(root+'/api/jobs/'+id);if(!['queued','running','discovering','opening-browser'].includes(job.status))break;await new Promise(resolve=>setTimeout(resolve,200));}
+assert.ok(!['queued','running','discovering','opening-browser'].includes(job.status),'Research still processing');
+assert.ok(new Set(job.sources.map(s=>new URL(s.url).origin)).size>=3,'Need real sources on multiple origins');
+assert.ok(job.records.filter(r=>r.kind==='product').length>=4);assert.ok(job.records.some(r=>r.kind==='person' && r.title==="Alan D'Souza"));assert.ok(!job.records.some(r=>r.kind==='person' && ['Mike Kim','Liam Smith','James Chen'].includes(r.title)));
+const hiring=job.records.find(r=>r.title==='Account Management Intern (Operations)');assert.ok(hiring);assert.equal(hiring.publishedAt,'2026-10-23');assert.ok(hiring.evidence.length>=2);
+if(process.env.RESEARCH_REQUIRE_AUTH==='1'){
+ assert.equal(job.search?.status,'complete');assert.equal(job.search.checked.length,4);assert.ok(job.search.checked.every(q=>q.count>0 && q.url && q.observedAt));
+ const profile=job.records.find(r=>r.kind==='person' && r.details.profileUrl);assert.ok(profile?.details.headline);assert.ok(profile?.details.description);assert.ok(profile.evidence.some(e=>e.sourceUrl===profile.details.profileUrl));
+ for(const field of ['profile title','profile headline','profile about'])assert.ok(job.findings.some(f=>f.field===field && f.sourceUrl===profile.details.profileUrl));
+ assert.ok(job.candidates.some(c=>c.evidence.some(e=>job.search.checked.some(q=>q.url===e.sourceUrl))));
+}
+const browser=await chromium.launch({headless:true});try{
+ const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(root+'/companies/'+id);await page.getByRole('heading',{name:'Outbox Labs',exact:true}).waitFor();await page.getByText(/Hiring sources conflict:/).waitFor();if(process.env.RESEARCH_REQUIRE_AUTH==='1'){await page.getByRole('heading',{name:'Profile headline',exact:true}).waitFor();await page.getByRole('heading',{name:'Profile about',exact:true}).waitFor();await page.locator('#social').getByText(/Founder & CEO - Zapmail/).first().waitFor();}
+ for(const title of ['Overview','People & Contacts','Products & Projects','Recent Activity','Hiring','Social Profiles','Sources & Coverage'])await page.getByRole('heading',{name:title,exact:true}).waitFor();
+ await page.reload();await page.getByRole('heading',{name:'Outbox Labs',exact:true}).waitFor();const after=await(await page.request.get(root+'/api/jobs/'+id)).json();assert.deepEqual(after.records,job.records);await page.screenshot({path:'research-workspace/data/verification/outbox-current-desktop.png'});if(process.env.RESEARCH_REQUIRE_AUTH==='1'){await page.locator('#social').getByRole('heading',{name:'Profile headline',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:'research-workspace/data/verification/outbox-authenticated-profile.png'});await page.evaluate(()=>window.scrollTo(0,0));}await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'research-workspace/data/verification/outbox-current-mobile.png'});assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({id,status:job.status,sources:job.sources.length,sourceOrigins:new Set(job.sources.map(s=>new URL(s.url).origin)).size,facts:job.findings.length,records:job.records.length,products:job.records.filter(r=>r.kind==='product').map(r=>r.title),hiringDate:hiring.publishedAt,hiringStatus:hiring.status,hiringEvidence:hiring.evidence.length,blocked:Object.keys(job.blocked??{}),search:job.search?.status,queries:job.search?.checked.length,searchObservations:job.search?.checked.reduce((n,q)=>n+q.count,0),candidates:job.candidates?.length,authenticatedProfile:process.env.RESEARCH_REQUIRE_AUTH==='1'?'PASS':'NOT REQUIRED',refresh:'PASS',sections:'PASS',mobile:'PASS',pageErrors:errors}));
+}finally{await browser.close();}

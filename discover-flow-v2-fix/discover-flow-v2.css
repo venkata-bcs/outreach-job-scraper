@@ -1,0 +1,382 @@
+/*
+ * Agentic Loop — Discover Flow V2
+ *
+ * A single presentation controller for:
+ * 1. Enter Website
+ * 2. Discovered Structure + Preview
+ * 3. Scrapable Data Fields
+ *
+ * The existing discovery/preview/analysis engine is reused unchanged.
+ */
+
+body.agentic-discover-flow-v2 .exact-main {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    align-content: initial !important;
+
+    min-height: 100vh !important;
+    height: auto !important;
+
+    padding: 18px 16px 18px !important;
+}
+
+body.agentic-discover-flow-v2 .exact-topbar,
+body.agentic-discover-flow-v2 .exact-bottom {
+    display: none !important;
+}
+
+.discover-v2-header {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    margin: 0 0 14px;
+    padding: 4px 2px 10px;
+}
+
+.discover-v2-header[hidden] {
+    display: none !important;
+}
+
+.discover-v2-head-copy small,
+.discover-v2-kicker {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #6e3ad7;
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .12em;
+}
+
+.discover-v2-head-copy h1,
+.discover-v2-entry-card h1 {
+    margin: 0;
+
+    color: #13203a;
+
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+.discover-v2-head-copy p,
+.discover-v2-entry-card > p {
+    margin: 6px 0 0;
+
+    color: #788398;
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.discover-v2-header button {
+    min-height: 38px;
+
+    padding: 0 15px;
+
+    border: 1px solid #d9e1ed;
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: #495a75;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   STEP 1 — ENTER WEBSITE
+   ========================================================= */
+
+.discover-v2-entry {
+    flex: 0 0 auto;
+
+    width: min(960px, 100%);
+
+    margin: 78px auto 0;
+}
+
+.discover-v2-entry[hidden] {
+    display: none !important;
+}
+
+.discover-v2-entry-card {
+    padding: 30px;
+
+    border: 1px solid #dfe6f0;
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 14px 38px
+        rgba(22, 37, 64, .065);
+}
+
+.discover-v2-form {
+    display: grid;
+    grid-template-columns:
+        auto
+        minmax(0, 1fr)
+        auto;
+    align-items: center;
+
+    min-height: 50px;
+
+    margin-top: 24px;
+
+    overflow: hidden;
+
+    border: 1px solid #cad6e7;
+    border-radius: 11px;
+
+    background: #ffffff;
+}
+
+.discover-v2-url-label {
+    padding: 0 14px;
+
+    color: #65738b;
+
+    font-size: 10px;
+    font-weight: 850;
+
+    border-right: 1px solid #e5eaf2;
+}
+
+#discoverV2Input {
+    min-width: 0;
+    height: 48px;
+
+    padding: 0 14px;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+
+    color: #18233b;
+
+    font-size: 12px;
+}
+
+#discoverV2Submit {
+    height: 50px;
+
+    padding: 0 22px;
+
+    border: 0;
+
+    background:
+        linear-gradient(
+            135deg,
+            #3478ee,
+            #1e60d9
+        );
+
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+.discover-v2-status {
+    min-height: 18px;
+
+    margin-top: 12px;
+
+    color: #7b8597;
+
+    font-size: 10px;
+}
+
+.discover-v2-status[data-state="running"] {
+    color: #2f6fcf;
+}
+
+.discover-v2-status[data-state="success"] {
+    color: #178253;
+}
+
+.discover-v2-status[data-state="error"] {
+    color: #c24545;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="enter"]
+.exact-workbench {
+    display: none !important;
+}
+
+
+/* =========================================================
+   STEP 2 — STRUCTURE + PREVIEW
+   ========================================================= */
+
+body.agentic-discover-flow-v2[data-discover-v2-step="structure"]
+.exact-workbench {
+    display: block !important;
+    flex: 0 0 auto !important;
+
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="structure"]
+.exact-left-workbench {
+    display: block !important;
+
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+
+    margin: 0 !important;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="structure"]
+.exact-data-host {
+    display: none !important;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="structure"]
+.structure-discovery-preview-shell {
+    display: grid !important;
+    grid-template-columns:
+        minmax(340px, .8fr)
+        minmax(520px, 1.2fr) !important;
+
+    gap: 14px !important;
+
+    width: 100% !important;
+
+    height:
+        clamp(
+            540px,
+            calc(100vh - 150px),
+            760px
+        ) !important;
+
+    min-height: 540px !important;
+    max-height: 760px !important;
+
+    margin: 0 !important;
+
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="structure"]
+.structure-discovery-preview-shell
+> .structure-section,
+
+body.agentic-discover-flow-v2[data-discover-v2-step="structure"]
+.structure-discovery-preview-shell
+> .structure-preview-panel {
+    display: flex !important;
+    flex-direction: column !important;
+
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    margin: 0 !important;
+}
+
+
+/* =========================================================
+   STEP 3 — SCRAPABLE DATA FIELDS
+   ========================================================= */
+
+body.agentic-discover-flow-v2[data-discover-v2-step="fields"]
+.exact-workbench {
+    display: block !important;
+    flex: 0 0 auto !important;
+
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="fields"]
+.exact-left-workbench {
+    display: none !important;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="fields"]
+.exact-data-host {
+    display: block !important;
+
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+
+    margin: 0 !important;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="fields"]
+.scrape-plan-live-preview {
+    width: 100% !important;
+
+    height:
+        clamp(
+            520px,
+            calc(100vh - 205px),
+            720px
+        ) !important;
+
+    min-height: 520px !important;
+    max-height: 720px !important;
+
+    margin: 0 !important;
+}
+
+body.agentic-discover-flow-v2[data-discover-v2-step="fields"]
+.exact-data-actions {
+    display: flex !important;
+
+    margin-top: 12px !important;
+}
+
+
+/* =========================================================
+   OUTSIDE DISCOVER
+   ========================================================= */
+
+body:not(.agentic-discover-flow-v2)
+#discoverFlowV2Header,
+
+body:not(.agentic-discover-flow-v2)
+#discoverFlowV2Entry {
+    display: none !important;
+}
+
+
+@media (max-width: 1050px) {
+    body.agentic-discover-flow-v2[data-discover-v2-step="structure"]
+    .structure-discovery-preview-shell {
+        grid-template-columns:
+            minmax(300px, .9fr)
+            minmax(420px, 1.1fr) !important;
+    }
+}

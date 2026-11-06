@@ -65,6 +65,11 @@ import {
     RecordFieldSuggestionCurator,
 } from './record-field-suggestion-curator.js';
 
+import {
+    buildTargetRecordRows,
+    type TargetRecordRow,
+} from './target-record-row.js';
+
 import type {
     FieldSemanticInterpreter,
 } from '../semantic-field/contracts/field-semantic-interpreter.js';
@@ -342,6 +347,15 @@ export type TargetAnalysisResult = {
         TargetRecordAnalysis;
 
     /**
+     * REAL rows from the selected deterministic record collection.
+     *
+     * These are not representative values.
+     * They are used by CSV export to emit one row per detected record.
+     */
+    recordRows:
+        TargetRecordRow[];
+
+    /**
      * Technical evidence is returned only when input.debug
      * is explicitly true.
      */
@@ -393,6 +407,17 @@ const MIN_RECORD_COUNT =
 
 const MIN_RECORD_SCHEMA_FIELDS =
     2;
+
+
+/**
+ * Semantic AI remains deliberately bounded for paid-call safety.
+ *
+ * This limit MUST NOT limit deterministic fields shown to the user.
+ * Fields beyond this number remain available/selectable/exportable;
+ * they simply retain deterministic names until separately enriched.
+ */
+const MAX_SEMANTIC_ENRICHMENT_FIELDS =
+    20;
 
 
 export class TargetAnalysisService {
@@ -664,6 +689,9 @@ export class TargetAnalysisService {
             recordAnalysis:
                 recordSuggestions.recordAnalysis,
 
+            recordRows:
+                recordSuggestions.recordRows,
+
             ...(recordSuggestions.developerDiagnostics
                 === undefined
                 ? {}
@@ -803,6 +831,9 @@ export class TargetAnalysisService {
         recordAnalysis:
             TargetRecordAnalysis;
 
+        recordRows:
+            TargetRecordRow[];
+
         developerDiagnostics?:
             TargetDeveloperDiagnostics;
     } {
@@ -831,6 +862,9 @@ export class TargetAnalysisService {
                     suppressedCollectionCount:
                         0,
                 },
+
+                recordRows:
+                    [],
 
                 ...(debug
                     ? {
@@ -898,6 +932,9 @@ export class TargetAnalysisService {
                     suppressedCollectionCount:
                         suppression.suppressed.length,
                 },
+
+                recordRows:
+                    [],
 
                 ...(debug
                     ? {
@@ -1002,6 +1039,11 @@ export class TargetAnalysisService {
             suggestions,
 
             recordAnalysis,
+
+            recordRows:
+                buildTargetRecordRows(
+                    best.collection,
+                ),
 
             ...(debug
                 ? {
@@ -1404,9 +1446,16 @@ export class TargetAnalysisService {
         }
 
 
+        const semanticSuggestionsInput =
+            suggestions.slice(
+                0,
+                MAX_SEMANTIC_ENRICHMENT_FIELDS,
+            );
+
+
         const candidates =
             createSemanticFieldCandidates(
-                suggestions,
+                semanticSuggestionsInput,
             );
 
 
@@ -1492,8 +1541,12 @@ export class TargetAnalysisService {
                     enriched,
 
                 semanticStatus:
-                    semanticSuggestions.length
-                    === candidates.length
+                    (
+                        suggestions.length
+                        === candidates.length
+                        && semanticSuggestions.length
+                            === candidates.length
+                    )
                         ? 'SUCCESS'
                         : semanticSuggestions.length > 0
                             ? 'PARTIAL'

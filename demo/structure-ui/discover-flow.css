@@ -1,0 +1,209 @@
+
+.discover-flow-header{
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+  width:100%;margin:0 0 14px;padding:2px 2px 8px
+}
+.discover-flow-header[hidden]{display:none!important}
+.discover-flow-header small{display:block;margin-bottom:5px;color:#6d37d8;font-size:9px;font-weight:900;letter-spacing:.12em}
+.discover-flow-header h1{margin:0;color:#152039;font-size:22px}
+.discover-flow-header p{margin:5px 0 0;color:#7b8496;font-size:11px}
+.discover-flow-header button{min-height:36px;padding:0 14px;border:1px solid #d9e1ed;border-radius:9px;background:#fff;color:#4d5b72;font-size:10px;font-weight:800;cursor:pointer}
+
+/* STEP 1 — URL ONLY */
+body[data-workspace-view="discover"][data-discover-step="enter"] .exact-topbar,
+body[data-workspace-view="discover"][data-discover-step="enter"] .exact-workbench,
+body[data-workspace-view="discover"][data-discover-step="enter"] .exact-bottom,
+body[data-workspace-view="discover"][data-discover-step="enter"] .exact-data-actions{display:none!important}
+
+body[data-workspace-view="discover"][data-discover-step="enter"] .exact-main{display:block!important}
+body[data-workspace-view="discover"][data-discover-step="enter"] .discover-flow-header{max-width:980px;margin:42px auto 18px}
+body[data-workspace-view="discover"][data-discover-step="enter"] .discover-url-bar{
+  display:grid!important;width:min(980px,100%);min-height:0!important;margin:0 auto!important;
+  padding:24px!important;grid-template-columns:minmax(220px,.75fr) minmax(420px,1.25fr)!important;
+  border-radius:14px!important;box-shadow:0 12px 34px rgba(31,46,78,.07)!important
+}
+
+/* STEP 2 — TREE + PREVIEW ONLY */
+body[data-workspace-view="discover"][data-discover-step="structure"] .discover-url-bar,
+body[data-workspace-view="discover"][data-discover-step="structure"] .exact-data-host,
+body[data-workspace-view="discover"][data-discover-step="structure"] .exact-data-actions,
+body[data-workspace-view="discover"][data-discover-step="structure"] .exact-bottom{display:none!important}
+body[data-workspace-view="discover"][data-discover-step="structure"] .exact-workbench{display:block!important}
+body[data-workspace-view="discover"][data-discover-step="structure"] .exact-left-workbench{display:block!important;width:100%!important}
+body[data-workspace-view="discover"][data-discover-step="structure"] #structureDiscoveryPreviewShell{width:100%!important}
+
+/* STEP 3 — FIELDS ONLY */
+body[data-workspace-view="discover"][data-discover-step="fields"] .discover-url-bar,
+body[data-workspace-view="discover"][data-discover-step="fields"] .exact-left-workbench,
+body[data-workspace-view="discover"][data-discover-step="fields"] .exact-bottom{display:none!important}
+body[data-workspace-view="discover"][data-discover-step="fields"] .exact-workbench{display:block!important}
+body[data-workspace-view="discover"][data-discover-step="fields"] .exact-data-host{display:block!important;width:100%!important}
+body[data-workspace-view="discover"][data-discover-step="fields"] #scrapePlanLivePreview{width:100%!important;min-height:560px}
+
+body:not([data-workspace-view="discover"]) .discover-url-bar,
+body:not([data-workspace-view="discover"]) .discover-flow-header{display:none!important}
+
+
+/* =========================================================
+   DISCOVER FLOW — POSITIONING CORRECTION
+   =========================================================
+   The workspace shell can lay .exact-main out as a grid.
+   In Step 2/3 that caused the new flow header and original
+   workbench to occupy stretched grid rows, producing a large
+   blank vertical gap.
+
+   Force these steps back to normal document flow and size
+   the existing cards to the available viewport.
+   ========================================================= */
+
+
+/* ---------- STEP 2: STRUCTURE + PREVIEW ---------- */
+
+body[data-workspace-view="discover"][data-discover-step="structure"]
+.exact-main {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    align-content: initial !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="structure"]
+.discover-flow-header {
+    margin: 12px 0 12px !important;
+    padding: 0 2px 4px !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="structure"]
+.exact-workbench {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="structure"]
+.exact-left-workbench {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="structure"]
+.structure-discovery-preview-shell {
+    display: grid !important;
+    grid-template-columns:
+        minmax(330px, .80fr)
+        minmax(460px, 1.20fr) !important;
+
+    gap: 14px !important;
+
+    width: 100% !important;
+
+    height:
+        clamp(
+            560px,
+            calc(100vh - 235px),
+            720px
+        ) !important;
+
+    min-height: 560px !important;
+    max-height: 720px !important;
+
+    margin: 0 !important;
+    position: static !important;
+    transform: none !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="structure"]
+.structure-discovery-preview-shell
+> .structure-section,
+
+body[data-workspace-view="discover"][data-discover-step="structure"]
+.structure-discovery-preview-shell
+> .structure-preview-panel {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+}
+
+
+/* ---------- STEP 3: SCRAPABLE FIELDS ---------- */
+
+body[data-workspace-view="discover"][data-discover-step="fields"]
+.exact-main {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    align-content: initial !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="fields"]
+.discover-flow-header {
+    margin: 12px 0 12px !important;
+    padding: 0 2px 4px !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="fields"]
+.exact-workbench {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="fields"]
+.exact-data-host {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+}
+
+body[data-workspace-view="discover"][data-discover-step="fields"]
+.scrape-plan-live-preview {
+    width: 100% !important;
+
+    height:
+        clamp(
+            560px,
+            calc(100vh - 285px),
+            720px
+        ) !important;
+
+    min-height: 560px !important;
+    max-height: 720px !important;
+
+    margin: 0 !important;
+}
+
+
+/* Keep the action row immediately below the fields panel. */
+body[data-workspace-view="discover"][data-discover-step="fields"]
+.exact-data-actions {
+    display: flex !important;
+    margin-top: 12px !important;
+}
+
+
+/* ---------- SMALLER VIEWPORTS ---------- */
+
+@media (max-height: 760px) {
+
+    body[data-workspace-view="discover"][data-discover-step="structure"]
+    .structure-discovery-preview-shell {
+        height: 520px !important;
+        min-height: 520px !important;
+    }
+
+    body[data-workspace-view="discover"][data-discover-step="fields"]
+    .scrape-plan-live-preview {
+        height: 520px !important;
+        min-height: 520px !important;
+    }
+}

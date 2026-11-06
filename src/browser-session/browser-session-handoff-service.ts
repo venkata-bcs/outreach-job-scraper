@@ -99,14 +99,23 @@ export class BrowserSessionHandoffService {
                 );
 
 
-            return this.buildResult(
-                session.sessionId,
-                session.createdAt,
-                session.expiresAt,
-                rendered.finalUrl,
-                rendered.pageState?.final.state
-                    ?? 'OTHER_BLOCKED_STATE',
+            const result =
+                this.buildResult(
+                    session.sessionId,
+                    session.createdAt,
+                    session.expiresAt,
+                    rendered.finalUrl,
+                    rendered.pageState?.final.state
+                        ?? 'OTHER_BLOCKED_STATE',
+                );
+
+
+            await this.applyWindowPresentation(
+                result,
             );
+
+
+            return result;
 
         } catch (
             error
@@ -170,14 +179,23 @@ export class BrowserSessionHandoffService {
             );
 
 
-        return this.buildResult(
-            sessionId,
-            resources.info.createdAt,
-            resources.info.expiresAt,
-            rendered.finalUrl,
-            rendered.pageState?.final.state
-                ?? 'OTHER_BLOCKED_STATE',
+        const result =
+            this.buildResult(
+                sessionId,
+                resources.info.createdAt,
+                resources.info.expiresAt,
+                rendered.finalUrl,
+                rendered.pageState?.final.state
+                    ?? 'OTHER_BLOCKED_STATE',
+            );
+
+
+        await this.applyWindowPresentation(
+            result,
         );
+
+
+        return result;
     }
 
 
@@ -228,6 +246,39 @@ export class BrowserSessionHandoffService {
 
         await this.sessionManager
             .closeAll();
+    }
+
+
+    private async applyWindowPresentation(
+        result:
+            BrowserSessionHandoffResult,
+    ): Promise<void> {
+
+        if (
+            result.evaluation.decision
+            === 'USER_ACTION_REQUIRED'
+        ) {
+
+            await this.sessionManager
+                .restoreWindow(
+                    result.sessionId,
+                )
+                .catch(
+                    () => false,
+                );
+
+
+            return;
+        }
+
+
+        await this.sessionManager
+            .minimizeWindow(
+                result.sessionId,
+            )
+            .catch(
+                () => false,
+            );
     }
 
 

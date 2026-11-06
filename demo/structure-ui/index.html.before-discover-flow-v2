@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Structure Discovery</title>
+
+    <link
+        rel="stylesheet"
+        href="/styles.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/exact-ui.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/activity-ui.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/workspace-controls.css"
+    >
+    <link rel="stylesheet" href="/workspace-router.css">
+    <link rel="stylesheet" href="/discover-url-bar.css">
+    <link rel="stylesheet" href="/discover-flow.css">
+
+    <link
+        rel="stylesheet"
+        href="/workspace-shell.css"
+    >
+</head>
+
+<body>
+
+    <!--
+        The existing scraper expects these original elements.
+        exact-ui.js reorganizes them into the production dashboard
+        after app.js initializes.
+    -->
+    <main class="page">
+
+        <header class="page-header">
+
+            <div class="eyebrow">
+                STRUCTURE DISCOVERY
+            </div>
+
+            <h1>
+                Website Structure
+            </h1>
+
+            <p class="page-description">
+                Explore what the website contains and choose
+                exactly what you want to scrape.
+            </p>
+
+            <div class="website-summary">
+
+                <span class="website-summary-label">
+                    Website
+                </span>
+
+                <strong id="websiteValue">
+                    Not discovered yet
+                </strong>
+
+            </div>
+
+        </header>
+
+
+        <section class="structure-section">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Discovered Structure
+                    </h2>
+
+                    <p>
+                        Select individual pages or complete branches.
+                    </p>
+
+                </div>
+
+                <div
+                    id="nodeCount"
+                    class="node-count"
+                >
+                    0 nodes
+                </div>
+
+            </div>
+
+
+            <form
+                id="discoverForm"
+                class="discover-form"
+            >
+
+                <input
+                    id="websiteInput"
+                    class="website-input"
+                    type="text"
+                    placeholder="https://example.com"
+                    autocomplete="off"
+                    required
+                >
+
+                <button
+                    id="discoverButton"
+                    class="discover-button"
+                    type="submit"
+                >
+                    Discover
+                </button>
+
+            </form>
+
+
+            <div
+                id="discoveryStatus"
+                class="discovery-status"
+            >
+                Enter a website URL and click Discover.
+            </div>
+
+
+            <div
+                id="structureTree"
+                class="structure-tree"
+            ></div>
+
+        </section>
+
+
+        <section class="selection-section">
+
+            <div class="section-header">
+
+                <div>
+
+                    <div class="eyebrow">
+                        SCRAPE PLAN
+                    </div>
+
+                    <h2>
+                        Selected Targets
+                    </h2>
+
+                </div>
+
+                <div
+                    id="selectedCount"
+                    class="selected-count"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div
+                id="emptySelection"
+                class="empty-selection"
+            >
+                <strong>
+                    No targets selected
+                </strong>
+
+                <p>
+                    Select individual pages or complete branches
+                    from the structure above.
+                </p>
+            </div>
+
+
+            <div
+                id="selectedTargets"
+                class="selected-targets"
+                style="display: none;"
+            ></div>
+
+
+            <div class="selection-actions">
+
+                <button
+                    id="clearButton"
+                    type="button"
+                    class="clear-button"
+                >
+                    Clear
+                </button>
+
+                <button
+                    id="scrapeButton"
+                    type="button"
+                    class="scrape-button"
+                    disabled
+                >
+                    Scrape Selected
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="/app.js"></script>
+    <script src="/exact-ui.js"></script>
+    <script src="/activity-ui.js"></script>
+    <script src="/workspace-controls.js"></script>
+    <script src="/workspace-shell.js"></script>
+    <script src="/workspace-router.js"></script>
+    <script src="/discover-url-bar.js"></script>
+    <script src="/discover-flow.js"></script>
+
+</body>
+</html>

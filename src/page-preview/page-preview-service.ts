@@ -10,6 +10,10 @@ import {
     PlaywrightRenderer,
 } from '../../src/browser/playwright-renderer.js';
 
+import type {
+    BrowserSessionManager,
+} from '../../src/browser-session/browser-session-manager.js';
+
 
 const PREVIEW_WIDTH = 390;
 const PREVIEW_HEIGHT = 844;
@@ -58,6 +62,9 @@ export class PagePreviewService {
 
     constructor(
         private readonly renderer: BrowserRenderer = new PlaywrightRenderer(),
+
+        private readonly browserSessionManager?:
+            BrowserSessionManager,
     ) {}
 
 
@@ -104,6 +111,19 @@ export class PagePreviewService {
 
         let rendered;
         try {
+
+            if (
+                options.browserSessionId !== undefined
+                && this.browserSessionManager !== undefined
+            ) {
+
+                await this.browserSessionManager
+                    .minimizeWindow(
+                        options.browserSessionId,
+                    );
+            }
+
+
             rendered = await this.renderer.render(url, {
                 timeoutMs: PREVIEW_NAVIGATION_TIMEOUT_MS,
                 waitUntil: 'domcontentloaded',
@@ -146,6 +166,22 @@ export class PagePreviewService {
                 );
             }
             throw error;
+
+        } finally {
+
+            if (
+                options.browserSessionId !== undefined
+                && this.browserSessionManager !== undefined
+            ) {
+
+                await this.browserSessionManager
+                    .minimizeWindow(
+                        options.browserSessionId,
+                    )
+                    .catch(
+                        () => false,
+                    );
+            }
         }
 
         if (

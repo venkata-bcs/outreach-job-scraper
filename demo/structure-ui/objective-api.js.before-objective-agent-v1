@@ -1,0 +1,184 @@
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
+
+const CURRENT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
+const DATA_DIRECTORY = resolve(CURRENT_DIRECTORY, 'data');
+const DATA_FILE = resolve(DATA_DIRECTORY, 'objectives.json');
+const MAX_BODY_BYTES = 128 * 1024;
+const ALLOWED_OPERATORS = new Set([
+  'equals','not_equals','contains','not_contains','starts_with','ends_with',
+  'greater_than','greater_than_or_equal','less_than','less_than_or_equal',
+  'between','before','after','exists','not_exists','regex'
+]);
+const ALLOWED_OUTPUTS = new Set(['table','csv','json','api']);
+
+async function readStore() {
+  try {
+    const text = await readFile(DATA_FILE, 'utf8');
+    const parsed = JSON.parse(text);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+async function writeStore(items) {
+  await mkdir(DATA_DIRECTORY, { recursive: true });
+  const temp = DATA_FILE + '.tmp';
+  await writeFile(temp, JSON.stringify(items, null, 2) + '\n', 'utf8');
+  await rename(temp, DATA_FILE);
+}
+
+async function readBody(request) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of request) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += buffer.length;
+    if (total > MAX_BODY_BYTES) throw new Error('Objective request body is too large.');
+    chunks.push(buffer);
+  }
+  const text = Buffer.concat(chunks).toString('utf8').trim();
+  return text.length === 0 ? {} : JSON.parse(text);
+}
+
+function sendJson(response, status, body) {
+  response.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store'
+  });
+  response.end(JSON.stringify(body));
+}
+
+function normalizeSourceUrl(value) {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new Error('Source website is required.');
+  }
+  const raw = value.trim();
+  const candidate = /^[a-z][a-z\d+.-]*:\/\//iu.test(raw) ? raw : 'https://' + raw;
+  const parsed = new URL(candidate);
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Source website must use HTTP(S).');
+  }
+  return parsed.href;
+}
+
+function normalizeStringArray(value, label, maxItems = 200) {
+  if (!Array.isArray(value)) return [];
+  if (value.length > maxItems) throw new Error(label + ' contains too many items.');
+  return [...new Set(value.map(item => String(item || '').trim()).filter(Boolean))];
+}
+
+function normalizeFilters(value) {
+  if (!Array.isArray(value)) return [];
+  if (value.length > 100) throw new Error('Too many filters.');
+  return value.map((item, index) => {
+    if (!item || typeof item !== 'object') throw new Error('Filter ' + (index + 1) + ' is invalid.');
+    const fieldIntent = String(item.fieldIntent || '').trim();
+    const operator = String(item.operator || '').trim();
+    if (!fieldIntent) throw new Error('Filter ' + (index + 1) + ' requires a field intent.');
+    if (!ALLOWED_OPERATORS.has(operator)) throw new Error('Filter ' + (index + 1) + ' uses an unsupported operator.');
+    return {
+      fieldIntent,
+      operator,
+      value: item.value ?? '',
+      valueTo: item.valueTo ?? ''
+    };
+  });
+}
+
+function normalizeObjective(body, existing = null) {
+  if (!body || typeof body !== 'object') throw new Error('Objective body must be an object.');
+  const description = String(body.objective ?? existing?.objective ?? '').trim();
+  if (!description) throw new Error('Objective description is required.');
+  if (description.length > 5000) throw new Error('Objective description is too long.');
+  const sourceUrl = normalizeSourceUrl(body.sourceUrl ?? existing?.sourceUrl);
+  const fields = normalizeStringArray(body.fields ?? existing?.fields ?? [], 'Fields');
+  const filters = normalizeFilters(body.filters ?? existing?.filters ?? []);
+  const outputsRaw = normalizeStringArray(body.outputs ?? existing?.outputs ?? ['table','api'], 'Outputs', 10);
+  const outputs = outputsRaw.filter(item => ALLOWED_OUTPUTS.has(item));
+  const nameRaw = String(body.name ?? existing?.name ?? '').trim();
+  const name = nameRaw || description.slice(0, 72);
+  return { name, sourceUrl, objective: description, fields, filters, outputs: outputs.length ? outputs : ['table'] };
+}
+
+export async function tryHandleObjectiveRequest(request, response) {
+  const requestUrl = new URL(request.url || '/', 'http://127.0.0.1');
+  if (!requestUrl.pathname.startsWith('/api/objectives')) return false;
+
+  try {
+    const parts = requestUrl.pathname.split('/').filter(Boolean);
+    const id = parts.length >= 3 ? parts[2] : null;
+
+    if (request.method === 'GET' && id === null) {
+      const items = await readStore();
+      sendJson(response, 200, { objectives: items, count: items.length });
+      return true;
+    }
+
+    if (request.method === 'POST' && id === null) {
+      const body = await readBody(request);
+      const normalized = normalizeObjective(body);
+      const now = new Date().toISOString();
+      const item = {
+        objectiveId: 'obj_' + randomUUID(),
+        ...normalized,
+        status: 'READY',
+        createdAt: now,
+        updatedAt: now
+      };
+      const items = await readStore();
+      items.unshift(item);
+      await writeStore(items);
+      sendJson(response, 201, item);
+      return true;
+    }
+
+    if (id !== null && request.method === 'GET') {
+      const items = await readStore();
+      const item = items.find(entry => entry.objectiveId === id);
+      if (!item) {
+        sendJson(response, 404, { error: 'Objective not found.' });
+        return true;
+      }
+      sendJson(response, 200, item);
+      return true;
+    }
+
+    if (id !== null && request.method === 'PATCH') {
+      const items = await readStore();
+      const index = items.findIndex(entry => entry.objectiveId === id);
+      if (index < 0) {
+        sendJson(response, 404, { error: 'Objective not found.' });
+        return true;
+      }
+      const body = await readBody(request);
+      const normalized = normalizeObjective(body, items[index]);
+      items[index] = { ...items[index], ...normalized, updatedAt: new Date().toISOString() };
+      await writeStore(items);
+      sendJson(response, 200, items[index]);
+      return true;
+    }
+
+    if (id !== null && request.method === 'DELETE') {
+      const items = await readStore();
+      const next = items.filter(entry => entry.objectiveId !== id);
+      if (next.length === items.length) {
+        sendJson(response, 404, { error: 'Objective not found.' });
+        return true;
+      }
+      await writeStore(next);
+      sendJson(response, 200, { deleted: true, objectiveId: id });
+      return true;
+    }
+
+    sendJson(response, 405, { error: 'Method not allowed.' });
+    return true;
+  } catch (error) {
+    sendJson(response, 400, { error: error instanceof Error ? error.message : 'Objective request failed.' });
+    return true;
+  }
+}

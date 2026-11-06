@@ -128,8 +128,14 @@ type RankedProperty = {
 const DEFAULT_OPTIONS:
     ResolvedOptions = {
 
+        /**
+         * Do not arbitrarily cap what the user may choose.
+         *
+         * Explicit callers may still provide maxSuggestions
+         * as a runtime safety/presentation policy.
+         */
         maxSuggestions:
-            20,
+            Number.MAX_SAFE_INTEGER,
 
         minScore:
             0.55,

@@ -480,7 +480,7 @@ $(
             return { state: 'OTHER_BLOCKED_STATE', confidence: signal.confidence, safeActions: [], metrics };
         }
 
-        if ($('input[type="password"], input[type="file"], input[autocomplete="one-time-code"], input[autocomplete^="cc-"]').length > 0) {
+        if (visibleChallengeRoot.find('input[type="password"], input[type="file"], input[autocomplete="one-time-code"], input[autocomplete^="cc-"]').length > 0) {
             return { state: 'OTHER_BLOCKED_STATE', confidence: 0.98, safeActions: [], metrics };
         }
 

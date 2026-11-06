@@ -571,93 +571,207 @@
     }
 
     function exportPreviewCsv() {
+
         const suggestions =
             getSuggestions();
 
+
+        const detectedRecords =
+            Array.isArray(
+                activeAnalysisResult
+                    ?.recordRows,
+            )
+                ? activeAnalysisResult.recordRows
+                : [];
+
+
         if (
-            suggestions.length === 0
+            suggestions.length
+            === 0
         ) {
+
             toast(
-                'Analyze a page before exporting the plan.',
+                'Analyze a page before exporting data.',
             );
 
             return;
         }
+
+
+        if (
+            detectedRecords.length
+            === 0
+        ) {
+
+            toast(
+                'No actual detected record rows are available to export.',
+            );
+
+            return;
+        }
+
 
         const selection =
             getActiveSuggestionSelection();
 
+
         const edits =
             getActiveSuggestionEdits();
 
-        const rows = [
-            [
-                'USER DESIRED TITLE',
-                'DETECTED RECORD VALUES',
-                'DESCRIPTION',
-            ],
-        ];
 
-        for (
-            const suggestion
-            of suggestions
-        ) {
-            const identity =
-                getSuggestionIdentity(
-                    suggestion,
+        /**
+         * Only user-selected fields become CSV columns.
+         *
+         * USER DESIRED TITLE
+         *     = CSV column name.
+         *
+         * Real detected record
+         *     = CSV row.
+         */
+        const columns =
+            suggestions
+                .map(
+                    suggestion => {
+
+                        const identity =
+                            getSuggestionIdentity(
+                                suggestion,
+                            );
+
+
+                        if (
+                            !selection.has(
+                                identity,
+                            )
+                        ) {
+
+                            return null;
+                        }
+
+
+                        const fieldKey =
+                            suggestion
+                                .recordFieldKey;
+
+
+                        if (
+                            typeof fieldKey
+                                !== 'string'
+                            || fieldKey
+                                .trim()
+                                .length === 0
+                        ) {
+
+                            return null;
+                        }
+
+
+                        const edit =
+                            edits.get(
+                                identity,
+                            );
+
+
+                        const editedTitle =
+                            typeof edit
+                                ?.userDesiredTitle
+                                === 'string'
+                                ? edit
+                                    .userDesiredTitle
+                                    .trim()
+                                : '';
+
+
+                        return {
+
+                            fieldKey,
+
+                            /**
+                             * AI is NOT required for export.
+                             */
+                            title:
+                                editedTitle.length
+                                    > 0
+                                    ? editedTitle
+                                    : suggestion
+                                        .fieldName,
+                        };
+                    },
+                )
+                .filter(
+                    column =>
+                        column !== null,
                 );
 
-            if (
-                !selection.has(
-                    identity,
-                )
-            ) {
-                continue;
-            }
-
-            const edit =
-                edits.get(
-                    identity,
-                );
-
-            const values =
-                (
-                    Array.isArray(
-                        suggestion.representativeValues,
-                    )
-                    && suggestion.representativeValues.length > 0
-                )
-                    ? suggestion.representativeValues
-                    : (
-                        suggestion.sampleValue
-                            ? [
-                                suggestion.sampleValue,
-                            ]
-                            : []
-                    );
-
-            rows.push([
-                edit?.userDesiredTitle
-                    ?? suggestion.aiRecommendation
-                    ?? suggestion.fieldName,
-                values.join(
-                    ' | ',
-                ),
-                edit?.description
-                    ?? suggestion.description
-                    ?? '',
-            ]);
-        }
 
         if (
-            rows.length === 1
+            columns.length
+            === 0
         ) {
+
             toast(
-                'Select at least one field to export.',
+                'Select at least one detected record field to export.',
             );
 
             return;
         }
+
+
+        /**
+         * First CSV row = user desired titles.
+         */
+        const rows = [
+            columns.map(
+                column =>
+                    column.title,
+            ),
+        ];
+
+
+        /**
+         * Every following row = one REAL detected record.
+         */
+        for (
+            const record
+            of detectedRecords
+        ) {
+
+            const values =
+                (
+                    record
+                    && typeof record.values
+                        === 'object'
+                    && record.values
+                        !== null
+                    && !Array.isArray(
+                        record.values,
+                    )
+                )
+                    ? record.values
+                    : {};
+
+
+            rows.push(
+                columns.map(
+                    column => {
+
+                        const value =
+                            values[
+                                column.fieldKey
+                            ];
+
+
+                        return (
+                            typeof value
+                                === 'string'
+                                ? value
+                                : ''
+                        );
+                    },
+                ),
+            );
+        }
+
 
         const csv =
             rows
@@ -675,9 +789,15 @@
                     '\r\n',
                 );
 
+
+        /**
+         * UTF-8 BOM helps Excel preserve
+         * symbols such as ₹.
+         */
         const blob =
             new Blob(
                 [
+                    '\uFEFF',
                     csv,
                 ],
                 {
@@ -686,33 +806,55 @@
                 },
             );
 
+
         const objectUrl =
             URL.createObjectURL(
                 blob,
             );
+
 
         const link =
             document.createElement(
                 'a',
             );
 
+
         link.href =
             objectUrl;
 
+
         link.download =
-            'scrape-plan.csv';
+            'detected-records.csv';
+
 
         document.body.append(
             link,
         );
 
+
         link.click();
+
+
         link.remove();
+
 
         URL.revokeObjectURL(
             objectUrl,
         );
+
+
+        toast(
+            String(
+                detectedRecords.length,
+            )
+            + ' record(s) exported across '
+            + String(
+                columns.length,
+            )
+            + ' selected field(s).',
+        );
     }
+
 
     function applyRowAccents() {
         document
@@ -1354,7 +1496,7 @@
                 class="exact-action export"
                 type="button"
             >
-                ▣&nbsp;&nbsp;Export Plan (CSV)
+                ▣&nbsp;&nbsp;Export Data (CSV)
             </button>
 
             <button
@@ -1395,14 +1537,6 @@
                 },
             );
 
-        actions
-            .querySelector(
-                '#exactExportPlan',
-            )
-            ?.addEventListener(
-                'click',
-                exportPreviewCsv,
-            );
 
         actions
             .querySelector(
@@ -1431,6 +1565,96 @@
                 },
             );
     }
+
+    /**
+     * Reliable CSV export event owner.
+     *
+     * The dashboard may rebuild its action buttons,
+     * therefore bind at document level instead of
+     * binding directly to one temporary button node.
+     */
+    if (
+        document.documentElement
+            .dataset
+            .exactCsvExportBound
+        !== 'true'
+    ) {
+
+        document.documentElement
+            .dataset
+            .exactCsvExportBound =
+                'true';
+
+
+        document.addEventListener(
+            'click',
+            event => {
+
+                const element =
+                    event.target
+                    instanceof Element
+                        ? event.target.closest(
+                            '#exactExportPlan',
+                        )
+                        : null;
+
+
+                if (
+                    element === null
+                ) {
+
+                    return;
+                }
+
+
+                event.preventDefault();
+
+                event.stopImmediatePropagation();
+
+
+                console.log(
+                    '[CSV Export] Export button clicked.',
+                );
+
+
+                console.log(
+                    '[CSV Export] detected records:',
+                    Array.isArray(
+                        activeAnalysisResult
+                            ?.recordRows,
+                    )
+                        ? activeAnalysisResult
+                            .recordRows
+                            .length
+                        : 0,
+                );
+
+
+                try {
+
+                    exportPreviewCsv();
+
+                } catch (
+                    error
+                ) {
+
+                    console.error(
+                        '[CSV Export] Failed:',
+                        error,
+                    );
+
+
+                    toast(
+                        error instanceof Error
+                            ? error.message
+                            : 'CSV export failed.',
+                    );
+                }
+            },
+            true,
+        );
+    }
+
 
     function createBottom(
         main,

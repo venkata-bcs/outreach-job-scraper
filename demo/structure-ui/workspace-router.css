@@ -1,0 +1,57 @@
+
+/*
+ * Agentic Loop workspace route separation.
+ *
+ * The Discover dashboard exists only on #discover.
+ * Objective/Results/API/etc. become independent pages.
+ */
+
+body[data-workspace-view]:not([data-workspace-view="discover"])
+.exact-topbar,
+
+body[data-workspace-view]:not([data-workspace-view="discover"])
+.exact-workbench,
+
+body[data-workspace-view]:not([data-workspace-view="discover"])
+.exact-bottom {
+    display: none !important;
+}
+
+[data-workspace-page][hidden] {
+    display: none !important;
+}
+
+body[data-workspace-view="objectives"]
+[data-workspace-page="objectives"],
+
+body[data-workspace-view="results"]
+[data-workspace-page="results"],
+
+body[data-workspace-view="api"]
+[data-workspace-page="api"],
+
+body[data-workspace-view="history"]
+[data-workspace-page="history"],
+
+body[data-workspace-view="settings"]
+[data-workspace-page="settings"] {
+    display: block;
+}
+
+/*
+ * Keep non-discovery workspace pages at the top of the usable area.
+ */
+body[data-workspace-view]:not([data-workspace-view="discover"])
+.exact-main {
+    align-content: start;
+}
+
+/*
+ * The old dashboard reserves large minimum heights for Discover.
+ * Do not force those dimensions onto Objective pages.
+ */
+body[data-workspace-view]:not([data-workspace-view="discover"])
+.exact-main > [data-workspace-page] {
+    width: 100%;
+    min-height: 0;
+}

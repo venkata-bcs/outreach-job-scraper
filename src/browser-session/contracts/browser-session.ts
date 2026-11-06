@@ -2,6 +2,7 @@ import type {
     Browser,
     BrowserContext,
     Page,
+    BrowserContextOptions,
 } from 'playwright';
 
 
@@ -12,6 +13,8 @@ export type BrowserSessionState =
 
 
 export type BrowserSessionInfo = {
+    /** Explicit human handoff: do not expire while the human owns the page. */
+    held?: boolean;
     sessionId:
         string;
 
@@ -45,6 +48,9 @@ export type BrowserSessionResources = {
 
 
 export type BrowserSessionManagerOptions = {
+    /** Optional network policy for callers that require a secured proxy. */
+    contextOptions?: BrowserContextOptions;
+    launchArgs?: string[];
     /**
      * Hard lifetime for one interactive browser session.
      *

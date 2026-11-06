@@ -11,10 +11,6 @@ import type {
 } from './useful-field-curator.js';
 
 
-const MAX_SUGGESTIONS =
-    20;
-
-
 const RECOMMENDED_SCORE =
     0.64;
 
@@ -212,10 +208,6 @@ export class RecordFieldSuggestionCurator {
                                 right.fieldName,
                             );
                     },
-                )
-                .slice(
-                    0,
-                    MAX_SUGGESTIONS,
                 );
 
 

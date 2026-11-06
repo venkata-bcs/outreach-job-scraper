@@ -1,0 +1,336 @@
+(() => {
+  'use strict';
+
+  const OPERATORS = [
+    ['equals','Equals'],['not_equals','Not equals'],['contains','Contains'],['not_contains','Does not contain'],
+    ['starts_with','Starts with'],['ends_with','Ends with'],['greater_than','Greater than'],
+    ['greater_than_or_equal','Greater than or equal'],['less_than','Less than'],['less_than_or_equal','Less than or equal'],
+    ['between','Between'],['before','Before'],['after','After'],['exists','Exists'],['not_exists','Does not exist'],['regex','Regex']
+  ];
+
+  let main;
+  let nativeSections = [];
+  let views = {};
+  let nav;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function button(label, action, active = false, id = '') {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'exact-nav-button' + (active ? ' active' : '');
+    if (id) node.id = id;
+    const icon = el('span','exact-nav-icon', label === 'Objectives' ? '◎' : label === 'Discover' ? '⌕' : label === 'Results' ? '◩' : label === 'Activity' ? '≋' : label === 'API' ? '{}' : label === 'History' ? '◷' : '⚙');
+    const copy = el('span','exact-nav-label',label);
+    node.append(icon,copy);
+    node.addEventListener('click',action);
+    return node;
+  }
+
+  function setActive(label) {
+    nav.querySelectorAll('.exact-nav-button').forEach(item => {
+      const text = item.querySelector('.exact-nav-label')?.textContent?.trim();
+      item.classList.toggle('active', text === label);
+    });
+  }
+
+  function hideNative(hidden) {
+    nativeSections.forEach(section => { section.hidden = hidden; });
+  }
+
+  function showView(name) {
+    Object.values(views).forEach(view => { view.hidden = true; });
+    if (name === 'discover') {
+      hideNative(false);
+      setActive('Discover');
+    } else {
+      hideNative(true);
+      if (views[name]) views[name].hidden = false;
+      const label = name === 'objectives' ? 'Objectives' : name === 'results' ? 'Results' : name === 'api' ? 'API' : name === 'history' ? 'History' : 'Settings';
+      setActive(label);
+    }
+    if (location.hash !== '#' + name) history.replaceState(null,'','#' + name);
+    if (name === 'objectives') void loadObjectives();
+  }
+
+  function pageHead(title, copy) {
+    const head = el('div','workspace-page-head');
+    const left = el('div');
+    left.append(el('h1','',title), el('p','',copy));
+    const home = el('a','workspace-home-link','Product Home');
+    home.href = '/';
+    head.append(left,home);
+    return head;
+  }
+
+  function addFilterRow(host, initial = {}) {
+    const row = el('div','objective-filter-row');
+    const field = document.createElement('input');
+    field.placeholder = 'Field intent';
+    field.value = initial.fieldIntent || '';
+    field.dataset.role = 'filter-field';
+    const operator = document.createElement('select');
+    operator.dataset.role = 'filter-operator';
+    OPERATORS.forEach(([value,label]) => {
+      const option = document.createElement('option');
+      option.value = value; option.textContent = label;
+      if ((initial.operator || 'contains') === value) option.selected = true;
+      operator.append(option);
+    });
+    const value = document.createElement('input');
+    value.placeholder = 'Value';
+    value.value = initial.value ?? '';
+    value.dataset.role = 'filter-value';
+    const valueTo = document.createElement('input');
+    valueTo.placeholder = 'Second value';
+    valueTo.value = initial.valueTo ?? '';
+    valueTo.dataset.role = 'filter-value-to';
+    const remove = el('button','objective-filter-remove','×');
+    remove.type = 'button';
+    remove.addEventListener('click',() => row.remove());
+    row.append(field,operator,value,valueTo,remove);
+    host.append(row);
+  }
+
+  function buildObjectivesView() {
+    const view = el('section','workspace-view');
+    view.id = 'workspaceObjectives';
+    view.append(pageHead('Objectives','Define exactly what data you want. The saved sheet becomes a reusable contract for the future objective agent and API.'));
+
+    const grid = el('div','workspace-grid');
+    const formCard = el('div','workspace-card');
+    formCard.append(el('h2','','Create Objective'), el('p','hint','Describe the source, desired records, required fields, filters and output requirements.'));
+
+    const form = el('form','objective-form');
+    form.id = 'objectiveForm';
+
+    const nameWrap = el('div','objective-field');
+    nameWrap.append(el('label','','Objective name'), Object.assign(document.createElement('input'), { id:'objectiveName', placeholder:'Optional short name' }));
+    const sourceWrap = el('div','objective-field');
+    sourceWrap.append(el('label','','Source website'), Object.assign(document.createElement('input'), { id:'objectiveSource', placeholder:'https://example.com', required:true }));
+    const objectiveWrap = el('div','objective-field');
+    objectiveWrap.append(el('label','','What data do you want?'), Object.assign(document.createElement('textarea'), { id:'objectiveDescription', placeholder:'Describe the records you want and what should qualify.', required:true }));
+    const fieldsWrap = el('div','objective-field');
+    fieldsWrap.append(el('label','','Required fields'), Object.assign(document.createElement('textarea'), { id:'objectiveFields', placeholder:'Title\nDate\nLocation\nURL' }));
+
+    const filtersWrap = el('div','objective-field');
+    filtersWrap.append(el('label','','Filters'));
+    const filterList = el('div','objective-filter-list');
+    filterList.id = 'objectiveFilterList';
+    filtersWrap.append(filterList);
+    const addFilter = el('button','objective-button','+ Add filter');
+    addFilter.type = 'button';
+    addFilter.addEventListener('click',() => addFilterRow(filterList));
+    filtersWrap.append(addFilter);
+
+    const outputsWrap = el('div','objective-field');
+    outputsWrap.append(el('label','','Outputs'));
+    const outputs = el('div','objective-outputs');
+    [['table','Table'],['csv','CSV'],['json','JSON'],['api','API']].forEach(([value,label]) => {
+      const holder = el('label','objective-output');
+      const input = document.createElement('input');
+      input.type = 'checkbox'; input.value = value; input.dataset.role = 'objective-output'; input.checked = value === 'table' || value === 'api';
+      holder.append(input, document.createTextNode(label)); outputs.append(holder);
+    });
+    outputsWrap.append(outputs);
+
+    const status = el('div','objective-status'); status.id = 'objectiveFormStatus';
+    const actions = el('div','objective-inline-actions');
+    const save = el('button','objective-button primary','Save Objective'); save.type = 'submit';
+    const explore = el('button','objective-button','Explore Website Instead'); explore.type = 'button'; explore.addEventListener('click',() => showView('discover'));
+    actions.append(save,explore);
+
+    form.append(nameWrap,sourceWrap,objectiveWrap,fieldsWrap,filtersWrap,outputsWrap,status,actions);
+    formCard.append(form);
+
+    const sheetCard = el('div','workspace-card');
+    sheetCard.append(el('h2','','Objective Sheet'), el('p','hint','Saved objectives are persisted locally and available through the Objective API.'));
+    const tableWrap = el('div','objective-table-wrap');
+    tableWrap.id = 'objectiveTableHost';
+    sheetCard.append(tableWrap);
+    grid.append(formCard,sheetCard);
+    view.append(grid);
+
+    addFilterRow(filterList);
+    form.addEventListener('submit',saveObjective);
+    return view;
+  }
+
+  function collectFilters() {
+    return [...document.querySelectorAll('#objectiveFilterList .objective-filter-row')]
+      .map(row => ({
+        fieldIntent: row.querySelector('[data-role="filter-field"]').value.trim(),
+        operator: row.querySelector('[data-role="filter-operator"]').value,
+        value: row.querySelector('[data-role="filter-value"]').value.trim(),
+        valueTo: row.querySelector('[data-role="filter-value-to"]').value.trim()
+      }))
+      .filter(item => item.fieldIntent.length > 0);
+  }
+
+  async function saveObjective(event) {
+    event.preventDefault();
+    const status = document.getElementById('objectiveFormStatus');
+    status.className = 'objective-status'; status.textContent = 'Saving objective...';
+    const fields = document.getElementById('objectiveFields').value.split(/[\n,]/u).map(item => item.trim()).filter(Boolean);
+    const outputs = [...document.querySelectorAll('[data-role="objective-output"]:checked')].map(item => item.value);
+    const payload = {
+      name: document.getElementById('objectiveName').value.trim(),
+      sourceUrl: document.getElementById('objectiveSource').value.trim(),
+      objective: document.getElementById('objectiveDescription').value.trim(),
+      fields,
+      filters: collectFilters(),
+      outputs
+    };
+    try {
+      const response = await fetch('/api/objectives', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(payload) });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Could not save objective.');
+      status.textContent = 'Objective saved.';
+      event.currentTarget.reset();
+      const list = document.getElementById('objectiveFilterList'); list.innerHTML = ''; addFilterRow(list);
+      document.querySelectorAll('[data-role="objective-output"]').forEach(input => { input.checked = input.value === 'table' || input.value === 'api'; });
+      await loadObjectives();
+    } catch (error) {
+      status.className = 'objective-status error';
+      status.textContent = error instanceof Error ? error.message : 'Could not save objective.';
+    }
+  }
+
+  function short(value, max = 80) {
+    const text = String(value ?? '');
+    return text.length > max ? text.slice(0,max - 1) + '…' : text;
+  }
+
+  async function deleteObjective(id) {
+    if (!confirm('Delete this objective?')) return;
+    await fetch('/api/objectives/' + encodeURIComponent(id), { method:'DELETE' });
+    await loadObjectives();
+  }
+
+  function renderObjectives(items) {
+    const host = document.getElementById('objectiveTableHost');
+    if (!host) return;
+    host.innerHTML = '';
+    if (!items.length) {
+      host.append(el('div','objective-empty','No objectives saved yet. Create your first objective on the left.'));
+      return;
+    }
+    const table = el('table','objective-table');
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    ['NAME','SOURCE','OBJECTIVE','FIELDS','FILTERS','OUTPUT','STATUS',''].forEach(title => headRow.append(el('th','',title)));
+    thead.append(headRow); table.append(thead);
+    const tbody = document.createElement('tbody');
+    items.forEach(item => {
+      const row = document.createElement('tr');
+      const values = [
+        item.name,
+        (() => { try { return new URL(item.sourceUrl).hostname; } catch { return item.sourceUrl; } })(),
+        short(item.objective,110),
+        Array.isArray(item.fields) ? item.fields.join(', ') : '',
+        Array.isArray(item.filters) ? item.filters.map(f => f.fieldIntent + ' ' + f.operator.replaceAll('_',' ') + (f.value ? ' ' + f.value : '')).join('; ') : '',
+        Array.isArray(item.outputs) ? item.outputs.join(', ').toUpperCase() : ''
+      ];
+      values.forEach(value => row.append(el('td','',value)));
+      const statusCell = document.createElement('td'); statusCell.append(el('span','objective-pill',item.status || 'READY')); row.append(statusCell);
+      const actionCell = document.createElement('td');
+      const remove = el('button','objective-button danger','Delete'); remove.type = 'button'; remove.addEventListener('click',() => void deleteObjective(item.objectiveId));
+      actionCell.append(remove); row.append(actionCell); tbody.append(row);
+    });
+    table.append(tbody); host.append(table);
+  }
+
+  async function loadObjectives() {
+    const host = document.getElementById('objectiveTableHost');
+    if (!host) return;
+    try {
+      const response = await fetch('/api/objectives');
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Could not load objectives.');
+      renderObjectives(Array.isArray(body.objectives) ? body.objectives : []);
+    } catch (error) {
+      host.innerHTML = '';
+      host.append(el('div','objective-empty',error instanceof Error ? error.message : 'Could not load objectives.'));
+    }
+  }
+
+  function buildSimpleView(name,title,copy) {
+    const view = el('section','workspace-view workspace-simple'); view.id = 'workspace' + name;
+    view.append(pageHead(title,copy));
+    const card = el('div','workspace-card');
+    card.append(el('h2','',title),el('p','hint',copy));
+    if (name === 'Api') {
+      [
+        ['GET','/api/objectives'],['POST','/api/objectives'],['GET','/api/objectives/:id'],['PATCH','/api/objectives/:id'],['DELETE','/api/objectives/:id']
+      ].forEach(([method,url]) => {
+        const row = el('div','api-endpoint'); row.append(el('span','api-method',method),el('span','',url)); card.append(row);
+      });
+      card.append(el('div','workspace-note','The Objective Sheet API is live. Objective execution endpoints will be added when the Objective Planner is wired to the existing Agentic Loop discovery and scraping pipeline.'));
+    } else if (name === 'Results') {
+      card.append(el('div','workspace-note','This will become the unified results area for Objective runs and manual Discover runs. Existing scraping behavior is unchanged in this phase.'));
+    } else if (name === 'History') {
+      card.append(el('div','workspace-note','History will persist completed runs, objective revisions and execution summaries.'));
+    } else {
+      card.append(el('div','workspace-note','Settings will hold workspace-level defaults, output preferences and future agent controls.'));
+    }
+    view.append(card); return view;
+  }
+
+  function rebuildNav() {
+    nav = document.querySelector('.exact-nav');
+    if (!nav) return false;
+    nav.innerHTML = '';
+    nav.append(
+      button('Objectives',() => showView('objectives')),
+      button('Discover',() => showView('discover')),
+      button('Results',() => showView('results')),
+      button('Activity',() => {
+        setActive('Activity');
+        if (window.AgenticActivity?.open) window.AgenticActivity.open();
+        else alert('Activity monitor is not available yet.');
+      },false,'agenticActivityNav'),
+      button('API',() => showView('api')),
+      button('History',() => showView('history')),
+      button('Settings',() => showView('settings'))
+    );
+    return true;
+  }
+
+  function mount() {
+    const dashboard = document.getElementById('exactAgenticDashboard');
+    main = document.querySelector('.exact-main');
+    if (!dashboard || !main || !document.querySelector('.exact-nav')) {
+      setTimeout(mount,80); return;
+    }
+    if (document.getElementById('workspaceObjectives')) return;
+
+    nativeSections = [...main.children];
+    views = {
+      objectives: buildObjectivesView(),
+      results: buildSimpleView('Results','Results','Review structured outputs from objective-based and manual discovery runs.'),
+      api: buildSimpleView('Api','API','Use the Objective Sheet programmatically from another application or workflow.'),
+      history: buildSimpleView('History','History','Review previous objectives and completed execution history.'),
+      settings: buildSimpleView('Settings','Settings','Configure workspace behavior and future agent preferences.')
+    };
+    Object.values(views).forEach(view => { view.hidden = true; main.append(view); });
+    rebuildNav();
+
+    const brand = document.querySelector('.exact-brand');
+    if (brand) { brand.style.cursor = 'pointer'; brand.title = 'Product home'; brand.addEventListener('click',() => { location.href = '/'; }); }
+
+    const requested = location.hash.replace('#','').toLowerCase();
+    showView(['discover','results','api','history','settings'].includes(requested) ? requested : 'objectives');
+    window.addEventListener('hashchange',() => {
+      const value = location.hash.replace('#','').toLowerCase();
+      if (['objectives','discover','results','api','history','settings'].includes(value)) showView(value);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',mount,{once:true});
+  else mount();
+})();
